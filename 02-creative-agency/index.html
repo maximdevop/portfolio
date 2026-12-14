@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Creative Digital Agency</title>
+<meta name="description" content="NOVA — независимая студия брендинга и цифрового дизайна. Создаём айдентику, сайты и продукты для смелых брендов.">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --bg-2:#101010;
+    --fg:#f4f4f4;
+    --muted:#8d8d8d;
+    --line:#242424;
+    --card:#121212;
+    --accent:#d9ff57;
+    --accent-ink:#0a0a0a;
+    --radius:14px;
+    --maxw:1280px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  h1,h2,h3,h4,.grotesk{
+    font-family:"Space Grotesk","Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-weight:600;letter-spacing:-.025em;line-height:1.06;
+  }
+  a{color:inherit;text-decoration:none}
+  ul{list-style:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .eyebrow{
+    display:inline-block;font-family:"Space Grotesk","Manrope",sans-serif;font-size:.7rem;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+  }
+  .muted{color:var(--muted)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    --bg-btn:transparent;--fg-btn:var(--fg);--bd:var(--line);
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:15px 26px;border-radius:100px;border:1px solid var(--bd);
+    background:var(--bg-btn);color:var(--fg-btn);
+    font-family:"Space Grotesk","Manrope",sans-serif;font-weight:600;font-size:.9rem;letter-spacing:.01em;
+    transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease;
+    white-space:nowrap;
+  }
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn:hover{transform:translateY(-2px)}
+  .btn--solid{--bg-btn:var(--accent);--fg-btn:var(--accent-ink);--bd:var(--accent)}
+  .btn--solid:hover{background:#c6f03d;border-color:#c6f03d}
+  .btn--ghost:hover{border-color:var(--fg);color:var(--fg)}
+  .btn--sm{padding:11px 18px;font-size:.82rem}
+
+  /* ---------- header ---------- */
+  .site-header{position:fixed;top:0;left:0;right:0;z-index:80;transition:background .3s ease,border-color .3s ease;border-bottom:1px solid transparent}
+  .site-header.scrolled{background:rgba(10,10,10,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:74px}
+  .logo{font-family:"Space Grotesk","Manrope",sans-serif;font-weight:700;font-size:1.35rem;letter-spacing:-.03em}
+  .logo b{color:var(--accent)}
+  .nav-links{display:none;gap:34px;font-size:.9rem}
+  .nav-links a{color:var(--muted);transition:color .2s;position:relative;padding:4px 0}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--accent);transition:width .25s}
+  .nav-links a:hover{color:var(--fg)}
+  .nav-links a:hover::after{width:100%}
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .nav-right .btn{display:none}
+  .burger{
+    width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;
+    transition:border-color .2s;
+  }
+  .burger:hover{border-color:var(--fg)}
+  .burger i{display:block;width:18px;height:1.5px;background:var(--fg);position:relative;transition:transform .25s,opacity .2s}
+  .burger i::before,.burger i::after{content:"";position:absolute;left:0;width:18px;height:1.5px;background:var(--fg);transition:transform .25s}
+  .burger i::before{top:-6px}.burger i::after{top:6px}
+  .burger[aria-expanded="true"] i{background:transparent}
+  .burger[aria-expanded="true"] i::before{transform:translateY(6px) rotate(45deg)}
+  .burger[aria-expanded="true"] i::after{transform:translateY(-6px) rotate(-45deg)}
+
+  .mobile-menu{
+    position:fixed;inset:74px 0 auto 0;z-index:79;background:#0d0d0d;border-bottom:1px solid var(--line);
+    display:grid;gap:2px;padding:14px 24px 26px;
+    transform:translateY(-12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease,visibility .22s;
+  }
+  .mobile-menu.open{transform:none;visibility:visible;opacity:1;pointer-events:auto}
+  .mobile-menu a{display:block;padding:14px 0;font-size:1.15rem;font-family:"Space Grotesk","Manrope",sans-serif;border-bottom:1px solid var(--line)}
+  .mobile-menu a:last-of-type{border-bottom:0}
+  .mobile-menu .btn{margin-top:14px;justify-content:center}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:150px 0 70px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;left:50%;top:-40%;width:min(1100px,140vw);height:min(900px,110vh);
+    transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(217,255,87,.12),rgba(217,255,87,.03) 45%,transparent 70%);
+  }
+  .hero-inner{position:relative;z-index:2;display:grid;gap:44px;align-items:end}
+  .hero h1{font-size:clamp(2.7rem,7.6vw,6rem);letter-spacing:-.04em}
+  .hero h1 em{font-style:normal;color:var(--muted)}
+  .hero-sub{color:var(--muted);font-size:clamp(1rem,1.6vw,1.16rem);max-width:480px;margin-top:26px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+  .hero-aside{display:grid;gap:18px;font-size:.86rem;color:var(--muted);border-top:1px solid var(--line);padding-top:22px}
+  .hero-aside strong{display:block;color:var(--fg);font-family:"Space Grotesk","Manrope",sans-serif;font-size:1.7rem;letter-spacing:-.02em}
+  .hero-aside .row{display:flex;gap:36px;flex-wrap:wrap}
+
+  /* ---------- marquee ---------- */
+  .band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;overflow:hidden;background:#0d0d0d}
+  .band-track{display:flex;width:max-content;animation:slide 68s linear infinite}
+  .band:hover .band-track{animation-play-state:paused}
+  .band-row{display:flex;align-items:center}
+  .band-item{
+    display:flex;align-items:center;gap:16px;padding:0 30px;white-space:nowrap;
+    font-family:"Space Grotesk","Manrope",sans-serif;font-weight:600;font-size:clamp(1.1rem,2vw,1.45rem);color:#5f5f5f;
+  }
+  .band-item svg{width:18px;height:18px;flex:none;color:var(--accent)}
+  .band-item::after{content:"";width:5px;height:5px;border-radius:50%;background:#333;margin-left:14px}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  .section{padding:96px 0}
+  .section--alt{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-head{display:grid;gap:16px;margin-bottom:46px}
+  .sec-head h2{font-size:clamp(2rem,4.4vw,3.4rem)}
+  .sec-head p{color:var(--muted);max-width:520px}
+  .sec-head--row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+
+  /* ---------- work ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+  .filter{
+    padding:9px 18px;border-radius:100px;border:1px solid var(--line);font-size:.82rem;
+    font-family:"Space Grotesk","Manrope",sans-serif;font-weight:500;color:var(--muted);transition:.2s;
+  }
+  .filter:hover{color:var(--fg);border-color:#3a3a3a}
+  .filter[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--accent-ink);font-weight:600}
+
+  .work-grid{display:grid;gap:18px;grid-template-columns:1fr}
+  .work-card{
+    display:block;width:100%;text-align:left;border-radius:var(--radius);overflow:hidden;
+    background:var(--card);border:1px solid var(--line);transition:border-color .25s,transform .25s;
+  }
+  .work-card:hover{border-color:#3d3d3d;transform:translateY(-3px)}
+  .cover{
+    position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;
+    transition:transform .5s ease;
+  }
+  .work-card:hover .cover{transform:scale(1.02)}
+  .cover span.mark{
+    font-family:"Space Grotesk","Manrope",sans-serif;font-weight:700;font-size:clamp(2.6rem,6vw,4.4rem);
+    letter-spacing:-.05em;color:rgba(255,255,255,.9);mix-blend-mode:overlay;
+  }
+  .cover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(255,255,255,.16),transparent 55%)}
+  .c1{background:linear-gradient(140deg,#2b3a00,#d9ff57 55%,#8ebf00)}
+  .c2{background:linear-gradient(140deg,#1a1a1a,#4a4a4a 50%,#111)}
+  .c3{background:linear-gradient(140deg,#0a2a2a,#22c9b0 60%,#06403a)}
+  .c4{background:linear-gradient(140deg,#2a1a2a,#c86bd9 60%,#3a0e3a)}
+  .c5{background:linear-gradient(140deg,#2a1f0a,#e2a13d 60%,#3a2500)}
+  .c6{background:linear-gradient(140deg,#0d1a2e,#4d8ce0 60%,#08121f)}
+  .c7{background:linear-gradient(140deg,#2a0f14,#e05656 60%,#3d0a10)}
+  .c8{background:linear-gradient(140deg,#101f14,#5fc97f 60%,#08200e)}
+  .work-meta{padding:20px 22px 24px;display:grid;gap:6px}
+  .work-meta .cat{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:"Space Grotesk","Manrope",sans-serif}
+  .work-meta h3{font-size:1.18rem}
+  .work-meta .open{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);margin-top:4px;transition:color .2s}
+  .work-card:hover .open{color:var(--accent)}
+  .work-card[hidden]{display:none}
+
+  /* ---------- services accordion ---------- */
+  .services{display:grid;gap:12px}
+  .svc{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden;transition:border-color .25s}
+  .svc[data-open="true"]{border-color:#3d3d3d}
+  .svc-head{
+    width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;
+    padding:26px 24px;text-align:left;
+  }
+  .svc-num{font-family:"Space Grotesk","Manrope",sans-serif;font-size:.82rem;color:var(--accent);font-weight:600}
+  .svc-head h3{font-size:clamp(1.1rem,2.4vw,1.6rem)}
+  .svc-icon{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;transition:.25s;flex:none}
+  .svc-icon svg{width:12px;height:12px;transition:transform .25s}
+  .svc[data-open="true"] .svc-icon{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .svc[data-open="true"] .svc-icon svg{transform:rotate(45deg)}
+  .svc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .svc[data-open="true"] .svc-body{grid-template-rows:1fr}
+  .svc-body > div{overflow:hidden}
+  .svc-body p{color:var(--muted);padding:0 24px 26px;max-width:640px}
+  .svc-body ul{display:flex;flex-wrap:wrap;gap:8px;padding:0 24px 26px}
+  .svc-body li{font-size:.78rem;border:1px solid var(--line);border-radius:100px;padding:5px 12px;color:var(--muted)}
+
+  /* ---------- about ---------- */
+  .about{display:grid;gap:40px;align-items:center}
+  .about-art{
+    aspect-ratio:1/1;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;
+    background:
+      radial-gradient(circle at 30% 30%,rgba(217,255,87,.35),transparent 50%),
+      radial-gradient(circle at 70% 75%,rgba(80,80,255,.28),transparent 55%),
+      #101010;
+    display:grid;place-items:center;position:relative;
+  }
+  .about-art span{font-family:"Space Grotesk","Manrope",sans-serif;font-weight:700;font-size:clamp(3rem,9vw,7rem);color:rgba(255,255,255,.14);letter-spacing:-.05em}
+  .about p{color:var(--muted);margin-top:20px;max-width:520px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:36px}
+  .stats b{display:block;font-family:"Space Grotesk","Manrope",sans-serif;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.03em;color:var(--fg)}
+  .stats span{font-size:.82rem;color:var(--muted)}
+
+  /* ---------- testimonials slider ---------- */
+  .slider{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+  .slides{display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+  .slide{flex:0 0 100%;padding:clamp(28px,5vw,56px);display:grid;gap:26px}
+  .slide blockquote{font-family:"Space Grotesk","Manrope",sans-serif;font-size:clamp(1.1rem,2.2vw,1.55rem);line-height:1.45;letter-spacing:-.01em}
+  .slide blockquote::before{content:"“";color:var(--accent)}
+  .who{display:flex;align-items:center;gap:14px}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-family:"Space Grotesk","Manrope",sans-serif;font-weight:600;font-size:.9rem;color:#0a0a0a;
+  }
+  .who h4{font-size:.95rem;font-family:"Space Grotesk","Manrope",sans-serif;letter-spacing:0}
+  .who span{font-size:.8rem;color:var(--muted)}
+  .slider-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+  .dots{display:flex;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3a3a3a;transition:.2s}
+  .dot[aria-current="true"]{background:var(--accent);width:22px;border-radius:100px}
+  .arrow{
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.2s;
+  }
+  .arrow:hover{border-color:var(--fg)}
+  .arrow svg{width:16px;height:16px}
+  .arrows{display:flex;gap:8px}
+
+  /* ---------- contact ---------- */
+  .contact-grid{display:grid;gap:40px}
+  .form{display:grid;gap:16px;max-width:560px}
+  .field{display:grid;gap:7px}
+  .field label{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:"Space Grotesk","Manrope",sans-serif}
+  .field input,.field textarea,.field select{
+    width:100%;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#0e0e0e;
+    color:var(--fg);font:inherit;transition:border-color .2s,background .2s;
+  }
+  .field textarea{resize:vertical;min-height:110px}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent);background:#111}
+  .field.invalid input,.field.invalid textarea{border-color:#e05656}
+  .err{font-size:.78rem;color:#ff8080;display:none}
+  .field.invalid .err{display:block}
+  .form-note{font-size:.78rem;color:var(--muted)}
+  .form-success{
+    border:1px solid var(--accent);background:rgba(217,255,87,.07);border-radius:var(--radius);
+    padding:26px;display:none;gap:8px;
+  }
+  .form-success.show{display:grid}
+  .form-success h3{font-size:1.2rem;color:var(--accent)}
+  .contact-aside{display:grid;gap:18px;align-content:start}
+  .contact-aside .item{border-top:1px solid var(--line);padding-top:16px}
+  .contact-aside .item span{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:"Space Grotesk","Manrope",sans-serif}
+  .contact-aside .item a{display:block;font-family:"Space Grotesk","Manrope",sans-serif;font-size:1.15rem;margin-top:4px}
+  .contact-aside .item a:hover{color:var(--accent)}
+
+  /* ---------- footer ---------- */
+  .site-footer{border-top:1px solid var(--line);padding:56px 0 30px;background:#080808}
+  .foot-grid{display:grid;gap:34px;margin-bottom:40px}
+  .foot-grid p{color:var(--muted);font-size:.9rem;max-width:300px;margin-top:14px}
+  .foot-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+  .foot-cols h4{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-family:"Space Grotesk","Manrope",sans-serif}
+  .foot-cols li{margin-bottom:9px}
+  .foot-cols a{font-size:.9rem;color:#cfcfcf;transition:color .2s}
+  .foot-cols a:hover{color:var(--accent)}
+  .foot-bottom{border-top:1px solid var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+  .foot-bottom a:hover{color:var(--fg)}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;visibility:hidden;opacity:0;transition:opacity .22s}
+  .modal.open{visibility:visible;opacity:1}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+  .modal-card{
+    position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:#0f0f0f;
+    border:1px solid #2e2e2e;border-radius:16px;transform:translateY(14px);transition:transform .25s;
+  }
+  .modal.open .modal-card{transform:none}
+  .modal-cover{aspect-ratio:16/7;position:relative;display:grid;place-items:center}
+  .modal-cover span{font-family:"Space Grotesk","Manrope",sans-serif;font-weight:700;font-size:clamp(2.4rem,7vw,4.6rem);color:rgba(255,255,255,.9);mix-blend-mode:overlay;letter-spacing:-.05em}
+  .modal-body{padding:clamp(24px,4vw,38px);display:grid;gap:18px}
+  .modal-body .cat{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-family:"Space Grotesk","Manrope",sans-serif}
+  .modal-body h2{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+  .modal-body p{color:var(--muted)}
+  .modal-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;border-top:1px solid var(--line);padding-top:18px}
+  .modal-facts b{display:block;font-family:"Space Grotesk","Manrope",sans-serif;font-size:1.15rem;color:var(--fg)}
+  .modal-facts span{font-size:.76rem;color:var(--muted)}
+  .modal-tags{display:flex;flex-wrap:wrap;gap:7px}
+  .modal-tags li{font-size:.76rem;border:1px solid var(--line);border-radius:100px;padding:5px 12px;color:#bdbdbd}
+  .modal-close{
+    position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;
+    background:rgba(0,0,0,.55);border:1px solid #3a3a3a;display:grid;place-items:center;transition:.2s;
+  }
+  .modal-close:hover{background:var(--accent);border-color:var(--accent);color:#0a0a0a}
+  .modal-close svg{width:15px;height:15px}
+  .modal-foot{display:flex;flex-wrap:wrap;gap:10px}
+
+  /* ---------- reveal ---------- */
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* ---------- responsive ---------- */
+  @media(min-width:700px){
+    .work-grid{grid-template-columns:repeat(2,1fr)}
+    .contact-grid{grid-template-columns:1.2fr .8fr;gap:60px}
+    .about{grid-template-columns:.85fr 1fr;gap:56px}
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .foot-grid{grid-template-columns:1fr 1.4fr}
+    .foot-cols{grid-template-columns:repeat(4,1fr)}
+  }
+  @media(min-width:900px){
+    .nav-links{display:flex}
+    .nav-right .btn{display:inline-flex}
+    .burger{display:none}
+    .mobile-menu{display:none}
+    .hero-inner{grid-template-columns:1.4fr .6fr;gap:60px}
+    .work-grid{grid-template-columns:repeat(3,1fr)}
+    .section{padding:120px 0}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap">
+    <nav class="nav" aria-label="Основная навигация">
+      <a class="logo" href="#top">NOVA<b>.</b></a>
+      <ul class="nav-links">
+        <li><a href="#work">Работы</a></li>
+        <li><a href="#services">Услуги</a></li>
+        <li><a href="#about">Студия</a></li>
+        <li><a href="#testimonials">Отзывы</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="#contact" class="btn btn--solid btn--sm">Начать проект</a>
+        <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">
+          <i></i>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#work">Работы</a>
+  <a href="#services">Услуги</a>
+  <a href="#about">Студия</a>
+  <a href="#testimonials">Отзывы</a>
+  <a href="#contact" class="btn btn--solid">Начать проект</a>
+</div>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow">Независимая студия · с 2020</span>
+          <h1 style="margin-top:22px">Создаём бренды,<br>которые <em>помнят</em></h1>
+          <p class="hero-sub">Стратегия, айдентика, сайты и цифровые продукты для компаний, которым тесно в шаблоне.</p>
+          <div class="hero-actions">
+            <a href="#work" class="btn btn--solid">Смотреть работы
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#contact" class="btn btn--ghost">Обсудить проект</a>
+          </div>
+        </div>
+        <div class="hero-aside">
+          <div class="row">
+            <div><strong>64</strong> проекта</div>
+            <div><strong>4.9</strong> средний рейтинг</div>
+          </div>
+          <p>Работаем с командами в Москве, Лиссабоне и удалённо. Срок запуска — от 4 недель.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true">
+    <div class="band-track" id="bandTrack">
+      <div class="band-row">
+        <span class="band-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18"/></svg>Брендинг</span>
+        <span class="band-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>Веб-дизайн</span>
+        <span class="band-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21"/></svg>Motion</span>
+        <span class="band-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v6c0 5-8 8-8 8s-8-3-8-8V7z"/></svg>Стратегия</span>
+        <span class="band-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>Продукт</span>
+        <span class="band-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-5 4 3 4-6"/></svg>Аналитика</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="sec-head sec-head--row">
+        <div>
+          <span class="eyebrow">Избранное</span>
+          <h2 style="margin-top:14px">Работы, которые<br>говорят сами за себя</h2>
+        </div>
+        <p style="color:var(--muted);max-width:320px;font-size:.9rem">Открывайте кейсы — внутри задача, процесс и измеримый результат.</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Фильтр проектов">
+        <button class="filter" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter" data-filter="branding" aria-pressed="false">Брендинг</button>
+        <button class="filter" data-filter="web" aria-pressed="false">Веб</button>
+        <button class="filter" data-filter="product" aria-pressed="false">Продукт</button>
+        <button class="filter" data-filter="motion" aria-pressed="false">Motion</button>
+      </div>
+
+      <div class="work-grid" id="workGrid">
+        <button class="work-card" data-case="flowpay" data-cat="branding web">
+          <span class="cover c1"><span class="mark">FP</span></span>
+          <span class="work-meta"><span class="cat">Брендинг · Веб</span><h3>FlowPay — ребрендинг финтеха</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="lune" data-cat="web product">
+          <span class="cover c2"><span class="mark">LN</span></span>
+          <span class="work-meta"><span class="cat">E-commerce · Дизайн</span><h3>LUNE — люксовый магазин</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="vital" data-cat="product motion">
+          <span class="cover c3"><span class="mark">VT</span></span>
+          <span class="work-meta"><span class="cat">Продукт · Motion</span><h3>Vital — приложение здоровья</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="bean" data-cat="branding">
+          <span class="cover c4"><span class="mark">BC</span></span>
+          <span class="work-meta"><span class="cat">Айдентика · Печать</span><h3>Bean &amp; Co — кофейня</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="metrichub" data-cat="product web">
+          <span class="cover c5"><span class="mark">MH</span></span>
+          <span class="work-meta"><span class="cat">SaaS · UX</span><h3>MetricHub — B2B дашборд</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="orbit" data-cat="motion branding">
+          <span class="cover c6"><span class="mark">OR</span></span>
+          <span class="work-meta"><span class="cat">Кампания · Motion</span><h3>Orbit — запуск продукта</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="terra" data-cat="branding web">
+          <span class="cover c7"><span class="mark">TR</span></span>
+          <span class="work-meta"><span class="cat">Брендинг · Веб</span><h3>Terra — агротех платформа</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+        <button class="work-card" data-case="pulse" data-cat="product">
+          <span class="cover c8"><span class="mark">PL</span></span>
+          <span class="work-meta"><span class="cat">Продукт · Дизайн-система</span><h3>Pulse — дизайн-система</h3><span class="open">Открыть кейс →</span></span>
+        </button>
+      </div>
+      <p class="muted" id="noResults" style="display:none;margin-top:24px">В этой категории пока нет проектов.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Что мы делаем</span>
+        <h2>Полный цикл<br>цифрового производства</h2>
+      </div>
+      <div class="services">
+        <div class="svc" data-open="false">
+          <button class="svc-head" aria-expanded="false">
+            <span class="svc-num">01</span>
+            <h3>Брендинг и стратегия</h3>
+            <span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="svc-body"><div>
+            <p>Начинаем с исследования рынка и аудитории, затем формулируем позиционирование и собираем визуальную систему: логотип, типографика, цвет, тон коммуникации, брендбук.</p>
+            <ul><li>Исследование</li><li>Позиционирование</li><li>Нейминг</li><li>Логотип</li><li>Брендбук</li><li>Гайдлайны</li></ul>
+          </div></div>
+        </div>
+        <div class="svc" data-open="false">
+          <button class="svc-head" aria-expanded="false">
+            <span class="svc-num">02</span>
+            <h3>Веб-дизайн и разработка</h3>
+            <span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="svc-body"><div>
+            <p>Проектируем и собираем сайты, которые быстро грузятся и хорошо конвертируют: от лендинга до многостраничного корпоративного сайта и e-commerce.</p>
+            <ul><li>Лендинги</li><li>Корпоративные сайты</li><li>E-commerce</li><li>Анимации</li><li>SEO-база</li><li>Аналитика</li></ul>
+          </div></div>
+        </div>
+        <div class="svc" data-open="false">
+          <button class="svc-head" aria-expanded="false">
+            <span class="svc-num">03</span>
+            <h3>Motion и 3D</h3>
+            <span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="svc-body"><div>
+            <p>Оживляем интерфейсы и бренды: анимированные логотипы, explainer-ролики, микроанимации интерфейса, 3D-сцены для сайтов и презентаций.</p>
+            <ul><li>Анимация лого</li><li>Explainer</li><li>UI-анимации</li><li>3D-сцены</li><li>Промо-ролики</li></ul>
+          </div></div>
+        </div>
+        <div class="svc" data-open="false">
+          <button class="svc-head" aria-expanded="false">
+            <span class="svc-num">04</span>
+            <h3>Продуктовый дизайн</h3>
+            <span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="svc-body"><div>
+            <p>Помогаем продуктовым командам: интервью с пользователями, прототипы, тесты, дизайн-система и передача макетов в разработку без потерь.</p>
+            <ul><li>UX-исследования</li><li>Прототипы</li><li>Юзабилити-тесты</li><li>Дизайн-система</li><li>Хендофф</li></ul>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="about">
+        <div class="about-art reveal"><span>NOVA</span></div>
+        <div class="reveal">
+          <span class="eyebrow">О студии</span>
+          <h2 style="margin-top:14px">Маленькая команда,<br>крупные результаты</h2>
+          <p>NOVA — 12 дизайнеров, стратегов и разработчиков. Мы сознательно не растём в агентство с аккаунт-менеджерами: с вами говорит тот, кто делает работу. За 6 лет запустили 64 проекта — от локальных брендов до стартапов с раундом A.</p>
+          <div class="stats">
+            <div><b>64</b><span>проекта</span></div>
+            <div><b>12</b><span>человек в команде</span></div>
+            <div><b>6</b><span>лет на рынке</span></div>
+            <div><b>94%</b><span>возвращаются</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="testimonials">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Отзывы</span>
+        <h2>Слова тех, для кого<br>мы это делали</h2>
+      </div>
+      <div class="slider reveal">
+        <div class="slides" id="slides">
+          <div class="slide">
+            <blockquote>NOVA поняли наш продукт лучше, чем мы сами. Ребрендинг не просто «красиво» — конверсия лендинга выросла на 34%, и это помогло закрыть раунд.</blockquote>
+            <div class="who">
+              <span class="avatar" style="background:linear-gradient(135deg,#d9ff57,#8ebf00)">АВ</span>
+              <div><h4>Алексей Волков</h4><span>CEO, FlowPay</span></div>
+            </div>
+          </div>
+          <div class="slide">
+            <blockquote>Редкий случай, когда агентство ведёт себя как партнёр, а не подрядчик. Проактивные идеи, дедлайны без сюрпризов, никакого микроменеджмента с нашей стороны.</blockquote>
+            <div class="who">
+              <span class="avatar" style="background:linear-gradient(135deg,#c86bd9,#7a2a8a)">МК</span>
+              <div><h4>Мария Козлова</h4><span>CMO, Bean &amp; Co</span></div>
+            </div>
+          </div>
+          <div class="slide">
+            <blockquote>Сложный B2B-дашборд сделали за шесть недель. Обычно на такое уходит полгода. Команда погрузилась в домен так, будто строит продукт для себя.</blockquote>
+            <div class="who">
+              <span class="avatar" style="background:linear-gradient(135deg,#4d8ce0,#123a6b)">ДС</span>
+              <div><h4>Дмитрий Соколов</h4><span>VP Product, MetricHub</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slider-controls">
+        <div class="dots" id="dots"></div>
+        <div class="arrows">
+          <button class="arrow" id="prevSlide" aria-label="Предыдущий отзыв">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="arrow" id="nextSlide" aria-label="Следующий отзыв">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div>
+          <span class="eyebrow">Контакты</span>
+          <h2 style="margin:14px 0 18px">Расскажите<br>о проекте</h2>
+          <p class="muted" style="max-width:460px;margin-bottom:30px">Ответим в течение рабочего дня, пришлём сроки, вилку бюджета и пару идей по задаче.</p>
+
+          <form class="form" id="contactForm" novalidate>
+            <div class="field" id="f-name">
+              <label for="name">Как вас зовут</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Имя и фамилия">
+              <span class="err">Укажите имя (минимум 2 символа)</span>
+            </div>
+            <div class="field" id="f-email">
+              <label for="email">E-mail</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com">
+              <span class="err">Введите корректный e-mail</span>
+            </div>
+            <div class="field">
+              <label for="budget">Бюджет</label>
+              <select id="budget" name="budget">
+                <option>до 300 000 ₽</option>
+                <option selected>300 000 – 800 000 ₽</option>
+                <option>800 000 – 2 000 000 ₽</option>
+                <option>больше 2 000 000 ₽</option>
+                <option>пока не определён</option>
+              </select>
+            </div>
+            <div class="field" id="f-msg">
+              <label for="message">Задача</label>
+              <textarea id="message" name="message" placeholder="Что нужно сделать, для кого, какие сроки"></textarea>
+              <span class="err">Опишите задачу (минимум 10 символов)</span>
+            </div>
+            <button type="submit" class="btn btn--solid">Отправить заявку
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="form-note">Демо-форма: данные никуда не отправляются.</p>
+          </form>
+
+          <div class="form-success" id="formSuccess" role="status">
+            <h3>Заявка отправлена ✓</h3>
+            <p class="muted" id="successText">Спасибо! Свяжемся с вами в течение рабочего дня.</p>
+          </div>
+        </div>
+
+        <aside class="contact-aside">
+          <div class="item"><span>Почта</span><a href="mailto:hello@nova.agency">hello@nova.agency</a></div>
+          <div class="item"><span>Телефон</span><a href="tel:+74951234567">+7 495 123-45-67</a></div>
+          <div class="item"><span>Telegram</span><a href="#contact">@nova_studio</a></div>
+          <div class="item"><span>Студия</span><a href="#about">Москва · Лиссабон</a></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#top">NOVA<b>.</b></a>
+        <p>Независимая студия брендинга и цифрового дизайна. Работаем с 2020 года.</p>
+      </div>
+      <div class="foot-cols">
+        <div><h4>Работы</h4><ul><li><a href="#work">Кейсы</a></li><li><a href="#services">Процесс</a></li></ul></div>
+        <div><h4>Услуги</h4><ul><li><a href="#services">Брендинг</a></li><li><a href="#services">Веб</a></li><li><a href="#services">Motion</a></li><li><a href="#services">Продукт</a></li></ul></div>
+        <div><h4>Студия</h4><ul><li><a href="#about">О нас</a></li><li><a href="#testimonials">Отзывы</a></li><li><a href="#contact">Контакты</a></li></ul></div>
+        <div><h4>Связь</h4><ul><li><a href="mailto:hello@nova.agency">hello@nova.agency</a></li><li><a href="tel:+74951234567">+7 495 123-45-67</a></li></ul></div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 NOVA Studio. Все права защищены.</span>
+      <span>Демо-сайт для портфолио</span>
+      <a href="#top">Наверх ↑</a>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="caseTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <button class="modal-close" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-cover" id="caseCover"><span id="caseMark">FP</span></div>
+    <div class="modal-body">
+      <span class="cat" id="caseCat">Брендинг</span>
+      <h2 id="caseTitle">—</h2>
+      <p id="caseDesc">—</p>
+      <ul class="modal-tags" id="caseTags"></ul>
+      <div class="modal-facts" id="caseFacts"></div>
+      <div class="modal-foot">
+        <a href="#contact" class="btn btn--solid btn--sm" data-close>Обсудить похожий проект</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- header shadow ---------- */
+  var header = document.getElementById('siteHeader');
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 12); }
+  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+
+  /* ---------- mobile menu ---------- */
+  var burger = document.getElementById('burger');
+  var mobileMenu = document.getElementById('mobileMenu');
+  function setMenu(open){
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileMenu.classList.toggle('open', open);
+  }
+  burger.addEventListener('click', function(){
+    setMenu(burger.getAttribute('aria-expanded') !== 'true');
+  });
+  mobileMenu.addEventListener('click', function(e){
+    if(e.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') setMenu(false);
+  });
+
+  /* ---------- marquee duplicate ---------- */
+  var track = document.getElementById('bandTrack');
+  var row = track.querySelector('.band-row');
+  for(var c = 0; c < 3; c++) track.appendChild(row.cloneNode(true)); // 4 rows: no gap on wide screens
+
+  /* ---------- anchor smooth scroll with header offset ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if(id.length < 2) return;
+      var target = document.querySelector(id);
+      if(!target) return;
+      e.preventDefault();
+      var top = target.getBoundingClientRect().top + window.pageYOffset - 78;
+      window.scrollTo({ top: Math.max(top,0), behavior: 'smooth' });
+      setMenu(false);
+    });
+  });
+
+  /* ---------- work filter ---------- */
+  var filters = document.querySelectorAll('.filter');
+  var cards = document.querySelectorAll('.work-card');
+  var noResults = document.getElementById('noResults');
+  filters.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filters.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      var f = btn.dataset.filter, visible = 0;
+      cards.forEach(function(card){
+        var match = f === 'all' || card.dataset.cat.indexOf(f) > -1;
+        card.hidden = !match;
+        if(match) visible++;
+      });
+      noResults.style.display = visible ? 'none' : 'block';
+    });
+  });
+
+  /* ---------- case data + modal ---------- */
+  var CASES = {
+    flowpay:{
+      mark:'FP', cover:'c1', cat:'Брендинг · Веб',
+      title:'FlowPay — ребрендинг финтеха',
+      desc:'Платёжный сервис с 400 тыс. пользователей пришёл с проблемой: продукт надёжный, а бренд выглядел «как все». Мы пересобрали позиционирование вокруг скорости и прозрачности, сделали новую айдентику, дизайн-систему и сайт с интерактивным калькулятором комиссий.',
+      tags:['Позиционирование','Айдентика','Веб-сайт','Дизайн-система'],
+      facts:[['+34%','конверсия лендинга'],['6 недель','срок запуска'],['2024','год']]
+    },
+    lune:{
+      mark:'LN', cover:'c2', cat:'E-commerce · Дизайн',
+      title:'LUNE — люксовый магазин одежды',
+      desc:'Магазин для нишевого бренда: нужно было ощущение бутика, а не маркетплейса. Сделали плавные переходы между коллекциями, крупную типографику, кастомные карточки товара и быстрый чекаут в три шага.',
+      tags:['E-commerce','Арт-дирекшн','Мобильный UX','Чекаут'],
+      facts:[['+41%','средний чек'],['−28%','отказы в корзине'],['2024','год']]
+    },
+    vital:{
+      mark:'VT', cover:'c3', cat:'Продукт · Motion',
+      title:'Vital — приложение для здоровья',
+      desc:'Приложение для трекинга привычек. Задача — удержание после первой недели. Мы переработали онбординг, добавили микроанимации прогресса и «празднование» серий — интерфейс начал давать дофамин.',
+      tags:['UX-исследование','Онбординг','Микроанимации','iOS'],
+      facts:[['+52%','D30 retention'],['4.8★','рейтинг в сторе'],['2023','год']]
+    },
+    bean:{
+      mark:'BC', cover:'c4', cat:'Айдентика · Печать',
+      title:'Bean & Co — бренд кофейни',
+      desc:'Сеть кофеен из четырёх точек. Сделали систему айдентики, которая живёт и на стакане, и на вывеске, и в соцсетях: один знак, гибкая сетка, три варианта упаковки и шаблоны для соцсетей команды.',
+      tags:['Логотип','Упаковка','Вывески','Брендбук'],
+      facts:[['+18%','повторные визиты'],['4 точки','внедрение'],['2024','год']]
+    },
+    metrichub:{
+      mark:'MH', cover:'c5', cat:'SaaS · UX',
+      title:'MetricHub — B2B дашборд',
+      desc:'Аналитическая платформа для маркетологов. Пользователи терялись в 40 виджетах. Мы провели интервью, выделили три сценария и перестроили главный экран вокруг них — плюс собрали дизайн-систему для быстрых итераций.',
+      tags:['UX-исследование','Дашборд','Дизайн-система','Хендофф'],
+      facts:[['−60%','время до инсайта'],['3','ключевых сценария'],['2023','год']]
+    },
+    orbit:{
+      mark:'OR', cover:'c6', cat:'Кампания · Motion',
+      title:'Orbit — запуск продукта',
+      desc:'Запуск платформы для удалённых команд. Нужен был ролик, который не пролистывают. Собрали 45-секундный explainer в 3D, набор соцсетевых нарезок и анимированный лендинг под него.',
+      tags:['3D','Explainer','Лендинг','Соцсети'],
+      facts:[['1.2М','просмотров'],['45 сек','длительность'],['2024','год']]
+    },
+    terra:{
+      mark:'TR', cover:'c7', cat:'Брендинг · Веб',
+      title:'Terra — агротех платформа',
+      desc:'B2B-сервис для агрохолдингов: нужно было говорить с фермерами на их языке, но выглядеть современно для инвесторов. Сделали айдентику с «земляной» палитрой и сайт с калькулятором экономии.',
+      tags:['Брендинг','Веб-сайт','Калькулятор','B2B'],
+      facts:[['+27%','заявок'],['9 недель','срок'],['2024','год']]
+    },
+    pulse:{
+      mark:'PL', cover:'c8', cat:'Продукт · Дизайн-система',
+      title:'Pulse — дизайн-система',
+      desc:'Медтех-стартап рос быстро, интерфейс расползался. Мы собрали дизайн-систему: токены, компоненты, документацию и правила — разработка перестала спорить о пикселях.',
+      tags:['Дизайн-система','Токены','Документация','Компоненты'],
+      facts:[['120+','компонентов'],['−45%','время вёрстки'],['2023','год']]
+    }
+  };
+
+  var modal = document.getElementById('caseModal');
+  var coverEl = document.getElementById('caseCover');
+  var markEl = document.getElementById('caseMark');
+  var catEl = document.getElementById('caseCat');
+  var titleEl = document.getElementById('caseTitle');
+  var descEl = document.getElementById('caseDesc');
+  var tagsEl = document.getElementById('caseTags');
+  var factsEl = document.getElementById('caseFacts');
+  var lastFocus = null;
+
+  function openCase(key){
+    var d = CASES[key];
+    if(!d) return;
+    lastFocus = document.activeElement;
+    coverEl.className = 'modal-cover ' + d.cover;
+    markEl.textContent = d.mark;
+    catEl.textContent = d.cat;
+    titleEl.textContent = d.title;
+    descEl.textContent = d.desc;
+    tagsEl.innerHTML = d.tags.map(function(t){ return '<li>'+t+'</li>'; }).join('');
+    factsEl.innerHTML = d.facts.map(function(f){
+      return '<div><b>'+f[0]+'</b><span>'+f[1]+'</span></div>';
+    }).join('');
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal-close').focus();
+  }
+  function closeCase(){
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    if(lastFocus) lastFocus.focus();
+  }
+
+  document.getElementById('workGrid').addEventListener('click', function(e){
+    var card = e.target.closest('.work-card');
+    if(card) openCase(card.dataset.case);
+  });
+  modal.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]')) closeCase();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.classList.contains('open')) closeCase();
+  });
+
+  /* ---------- services accordion ---------- */
+  document.querySelectorAll('#services .svc').forEach(function(svc){
+    var head = svc.querySelector('.svc-head');
+    head.addEventListener('click', function(){
+      var isOpen = svc.dataset.open === 'true';
+      document.querySelectorAll('#services .svc').forEach(function(s){
+        s.dataset.open = 'false';
+        s.querySelector('.svc-head').setAttribute('aria-expanded','false');
+      });
+      svc.dataset.open = isOpen ? 'false' : 'true';
+      head.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+  });
+
+  /* ---------- testimonial slider ---------- */
+  var slidesEl = document.getElementById('slides');
+  var slides = slidesEl.querySelectorAll('.slide');
+  var dotsEl = document.getElementById('dots');
+  var index = 0, timer = null;
+
+  slides.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Отзыв ' + (i+1));
+    d.addEventListener('click', function(){ go(i, true); });
+    dotsEl.appendChild(d);
+  });
+  var dotEls = dotsEl.querySelectorAll('.dot');
+
+  function go(i, manual){
+    index = (i + slides.length) % slides.length;
+    slidesEl.style.transform = 'translateX(' + (-index * 100) + '%)';
+    dotEls.forEach(function(d, k){ d.setAttribute('aria-current', k === index ? 'true' : 'false'); });
+    if(manual) restart();
+  }
+  function restart(){
+    clearInterval(timer);
+    timer = setInterval(function(){ go(index + 1); }, 7000);
+  }
+  document.getElementById('prevSlide').addEventListener('click', function(){ go(index - 1, true); });
+  document.getElementById('nextSlide').addEventListener('click', function(){ go(index + 1, true); });
+  go(0); restart();
+
+  /* ---------- contact form ---------- */
+  var form = document.getElementById('contactForm');
+  var success = document.getElementById('formSuccess');
+  var successText = document.getElementById('successText');
+
+  function mark(fieldId, bad){
+    document.getElementById(fieldId).classList.toggle('invalid', bad);
+    return !bad;
+  }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('name').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var message = document.getElementById('message').value.trim();
+    var okName = mark('f-name', name.length < 2);
+    var okEmail = mark('f-email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email));
+    var okMsg = mark('f-msg', message.length < 10);
+    if(okName && okEmail && okMsg){
+      successText.textContent = 'Спасибо, ' + name.split(' ')[0] + '! Ответим на ' + email + ' в течение рабочего дня.';
+      form.style.display = 'none';
+      success.classList.add('show');
+      success.scrollIntoView({ behavior:'smooth', block:'center' });
+    } else {
+      var firstBad = form.querySelector('.field.invalid input, .field.invalid textarea');
+      if(firstBad) firstBad.focus();
+    }
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

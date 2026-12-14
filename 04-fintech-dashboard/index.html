@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS — Fintech Dashboard</title>
+<meta name="description" content="NEXUS — панель управления финансами для SaaS-компаний.">
+<style>
+  :root { --bg:#0a0a15; --bg2:#121222; --fg:#e0e0e8; --muted:#9090a8; --accent:#00d4aa; --accent-dim:rgba(0,212,170,0.1); --card:#1a1a2e; --border:#2a2a3e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  body { font-family:Inter,sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; overflow-x:hidden; }
+  h1,h2,h3,h4,.logo { font-family:'Space Grotesk',Inter,sans-serif; }
+  a { color:inherit; text-decoration:none; }
+  img { max-width:100%; height:auto; display:block; }
+  .container { width:100%; max-width:1200px; margin:0 auto; padding:0 32px; }
+  .btn { display:inline-block; padding:12px 24px; border-radius:10px; font-family:Inter,sans-serif; font-weight:600; font-size:0.9rem; letter-spacing:0.02em; border:none; cursor:pointer; transition:transform 0.2s; }
+  .btn-primary { background:var(--accent); color:#0a0f1a; }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 30px #00d4aa40; }
+  .site-header { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(10,10,21,0.95); border-bottom:1px solid var(--border); }
+  .nav { display:flex; align-items:center; justify-content:space-between; padding-top:20px; padding-bottom:20px; position:relative; z-index:100; }
+  .logo { font-weight:700; font-size:1.25rem; letter-spacing:-0.02em; }
+  .nav-links { display:none; gap:32px; list-style:none; font-size:0.9rem; }
+  .nav-links a { color:var(--muted); transition:color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color:var(--accent); }
+  .menu-toggle { display:flex; flex-direction:column; justify-content:center; gap:5px; width:44px; height:44px; margin:-10px -8px -10px 0; background:none; border:none; cursor:pointer; padding:0 8px; }
+  @media (min-width:768px) { .nav-links { display:flex; } .menu-toggle, .mobile-menu { display:none !important; } }
+  .menu-toggle span { display:block; height:2px; background:var(--fg); border-radius:2px; transition:all 0.3s; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity:0; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+  .mobile-menu { position:fixed; inset:0; background:var(--bg); z-index:99; transform:translateX(100%); visibility:hidden; transition:transform 0.3s, visibility 0.3s; padding:110px 32px 32px; display:flex; flex-direction:column; gap:20px; }
+  .mobile-menu.open { transform:translateX(0); visibility:visible; }
+  .mobile-menu a { font-size:1.3rem; font-weight:600; color:var(--fg); padding:8px 0; border-bottom:1px solid var(--border); }
+  .hero { padding:150px 0 80px; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 60% 50% at 50% 0%, var(--accent-dim) 0%, transparent 70%); }
+  .hero-grid { display:grid; gap:40px; }
+  .hero-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; background:var(--accent-dim); border:1px solid var(--accent); border-radius:100px; font-size:0.75rem; font-weight:600; color:var(--accent); width:fit-content; margin-bottom:16px; }
+  h1 { font-size:clamp(2rem,5vw,3rem); line-height:1.1; font-weight:700; letter-spacing:-0.03em; margin-bottom:16px; }
+  .gradient-text { background:linear-gradient(135deg,var(--accent) 0%,#0066ff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero-desc { font-size:1rem; color:var(--muted); max-width:500px; margin-bottom:32px; line-height:1.6; }
+  .hero-cta { display:flex; flex-wrap:wrap; gap:12px; }
+  .dashboard-mockup { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(0,0,0,0.7), 0 0 60px -20px rgba(0,212,170,0.25); }
+  .mockup-header { display:flex; align-items:center; gap:14px; padding:14px 18px; background:var(--bg2); border-bottom:1px solid var(--border); font-size:0.75rem; color:var(--muted); }
+  .mockup-dots { display:flex; gap:6px; }
+  .mockup-dots span { width:10px; height:10px; border-radius:50%; background:#ff5f57; }
+  .mockup-dots span:nth-child(2) { background:#febc2e; }
+  .mockup-dots span:nth-child(3) { background:#28c840; }
+  .mockup-content { padding:20px; }
+  .mockup-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .mockup-kpis div { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+  .mockup-kpis span { display:block; font-size:0.68rem; color:var(--muted); }
+  .mockup-kpis b { font-size:1.05rem; }
+  .mockup-chart { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:14px 16px 10px; }
+  .mockup-chart-title { font-size:0.72rem; color:var(--muted); margin-bottom:12px; }
+  .chart-bars { display:flex; align-items:flex-end; gap:8px; height:170px; border-bottom:1px solid var(--border); }
+  .chart-bar { flex:1; height:var(--h); border-radius:5px 5px 0 0; background:linear-gradient(180deg,var(--accent),rgba(0,212,170,0.25)); }
+  .chart-labels { display:flex; gap:8px; margin-top:6px; font-size:0.65rem; color:var(--muted); }
+  .chart-labels span { flex:1; text-align:center; }
+  @media (min-width:1024px) { .hero-grid { grid-template-columns:1fr 1fr; align-items:center; gap:56px; } }
+  .section { padding:80px 0; scroll-margin-top:68px; }
+  .section-header { margin-bottom:40px; }
+  .section-tag { display:inline-block; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); margin-bottom:12px; }
+  h2 { font-size:clamp(1.8rem,4vw,2.5rem); font-weight:700; letter-spacing:-0.02em; margin-bottom:12px; }
+  .section-desc { color:var(--muted); font-size:1rem; max-width:500px; margin:0 auto 40px; }
+  .cards { display:grid; gap:24px; }
+  @media (min-width:640px) { .cards { grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1024px) { .cards { grid-template-columns:repeat(4,1fr); } }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; transition:border-color 0.3s; position:relative; }
+  .card:hover { border-color:var(--accent); }
+  .card h3 { font-size:0.85rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:8px; }
+  .card p { font-size:1.5rem; font-weight:700; }
+  .card p.green { color:var(--accent); }
+  .card p.red { color:#ff4757; }
+  .card p.blue { color:#3b92f6; }
+  .card .metric-trend { font-size:0.85rem; font-weight:500; color:var(--muted); }
+  .card .metric-note { display:none; font-size:0.85rem; font-weight:400; color:var(--muted); margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+  .card.open .metric-note { display:block; }
+  .card--feature h3 { font-size:1.1rem; text-transform:none; letter-spacing:-0.01em; color:var(--fg); }
+  .card--feature p { font-size:0.9rem; font-weight:400; color:var(--muted); }
+  .card-plus { position:absolute; top:24px; right:24px; width:44px; height:44px; border-radius:12px; background:var(--bg2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; color:var(--accent); }
+  .card-plus:hover { border-color:var(--accent); }
+  .card.open .card-plus { background:var(--accent); color:#0a0f1a; border-color:var(--accent); transform:rotate(45deg); }
+  .card-plus svg { width:20px; height:20px; }
+  .funnels { background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:80px 0; scroll-margin-top:68px; }
+  .funnel { display:grid; grid-template-columns:1fr; gap:16px; }
+  .funnel-step { display:grid; grid-template-columns:40px 1fr; gap:16px; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .funnel-step-number { width:40px; height:40px; background:var(--card); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:700; color:var(--accent); flex-shrink:0; }
+  .funnel-step-content h3 { font-size:1rem; font-weight:600; margin-bottom:4px; }
+  .funnel-step-content p { color:var(--muted); font-size:0.85rem; }
+  @media (min-width:768px) { .funnel { grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1024px) { .funnel { grid-template-columns:repeat(4,1fr); } }
+  .cta { scroll-margin-top:68px; padding:80px 0; text-align:center; background:var(--accent-dim); border-top:1px solid var(--border); }
+  .cta h2 { margin-bottom:12px; }
+  .cta p { color:var(--muted); max-width:400px; margin:0 auto 24px; font-size:1rem; }
+  .cta .btn-primary { padding:14px 28px; font-size:1rem; }
+  footer { background:var(--bg); border-top:1px solid var(--border); padding:40px 0 24px; }
+  .footer-grid { display:grid; gap:32px; margin-bottom:32px; }
+  @media (min-width:640px) { .footer-grid { grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1024px) { .footer-grid { grid-template-columns:1fr 2fr; } }
+  .footer-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:24px; }
+  .footer-col li { font-size:0.85rem; color:var(--muted); }
+  .footer-brand .logo { display:inline-block; margin-bottom:12px; }
+  .footer-brand p { max-width:320px; color:var(--muted); font-size:0.85rem; line-height:1.6; }
+  .footer-col h4 { font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin-bottom:12px; }
+  .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .footer-col a { color:var(--fg); font-size:0.85rem; transition:color 0.2s; }
+  .footer-col a:hover { color:var(--accent); }
+  .footer-bottom { padding-top:20px; border-top:1px solid var(--border); display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+  .footer-bottom p { color:var(--muted); font-size:0.75rem; }
+  .reveal { opacity:0; transform:translateY(24px); transition:all 0.5s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+  /* Modal */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:200; opacity:0; visibility:hidden; transition:all 0.3s; display:flex; align-items:center; justify-content:center; padding:24px; pointer-events:none; }
+  .modal-overlay.open { opacity:1; visibility:visible; pointer-events:auto; }
+  .modal-done { display:none; text-align:center; padding:16px 0; }
+  .modal-done p { margin:8px 0 24px; overflow-wrap:anywhere; }
+  .modal.done .modal-form { display:none; }
+  .modal.done .modal-done { display:block; }
+  .modal { position:relative; max-height:calc(100vh - 48px); overflow:auto; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:40px; max-width:480px; width:100%; transform:scale(0.95); transition:transform 0.3s; }
+  .modal-overlay.open .modal { transform:scale(1); }
+  .modal h3 { font-size:1.4rem; line-height:1.25; margin-bottom:8px; padding-right:32px; }
+  .modal-done h3 { padding:0; color:var(--accent); }
+  .modal p { color:var(--muted); margin-bottom:24px; }
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; font-size:0.85rem; font-weight:500; margin-bottom:8px; color:var(--fg); }
+  .form-group input { width:100%; padding:14px 16px; background:var(--bg); border:1px solid var(--border); border-radius:10px; color:var(--fg); font-family:inherit; font-size:1rem; transition:border-color 0.2s; }
+  .form-group input:focus { outline:none; border-color:var(--accent); }
+  .form-group input.error { border-color:#ff4757; }
+  .form-error { font-size:0.8rem; color:#ff4757; margin-top:6px; display:none; }
+  .form-group input.error + .form-error { display:block; }
+  .modal-close { position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:10px; background:var(--bg2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; color:var(--muted); }
+  .modal-close:hover { background:#ff4757; border-color:#ff4757; color:#fff; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Основная навигация">
+      <a href="#" class="logo" aria-label="NEXUS — главная">NEXUS</a>
+      <ul class="nav-links">
+        <li><a href="#metrics">Метрики</a></li>
+        <li><a href="#features">Возможности</a></li>
+        <li><a href="#funnels">Воронки</a></li>
+        <li><a href="#cta">Начать</a></li>
+      </ul>
+      <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Мобильное меню">
+      <a href="#metrics">Метрики</a><a href="#features">Возможности</a><a href="#funnels">Воронки</a><a href="#cta">Начать</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="hero-badge">Аналитика в реальном времени</span>
+            <h1 id="hero-title">NEXUS<br><span class="gradient-text">Финансовый дашборд</span></h1>
+            <p class="hero-desc">Сбор MRR, ARR, churn, LTV и unit-экономики из Stripe, БД и CRM-систем. Без SQL, за секунды.</p>
+            <div class="hero-cta"><button class="btn btn-primary js-launch" type="button">Запустить бесплатную версию</button></div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="dashboard-mockup">
+              <div class="mockup-header"><div class="mockup-dots"><span></span><span></span><span></span></div>Обзор выручки</div>
+              <div class="mockup-content">
+                <div class="mockup-kpis"><div><span>MRR</span><b>$1.2M</b></div><div><span>Churn</span><b>2.3%</b></div><div><span>LTV:CAC</span><b>4.5x</b></div></div>
+                <div class="mockup-chart">
+                  <div class="mockup-chart-title">Динамика MRR, 8 месяцев</div>
+                  <div class="chart-bars"><div class="chart-bar" style="--h:42%"></div><div class="chart-bar" style="--h:48%"></div><div class="chart-bar" style="--h:55%"></div><div class="chart-bar" style="--h:52%"></div><div class="chart-bar" style="--h:64%"></div><div class="chart-bar" style="--h:73%"></div><div class="chart-bar" style="--h:82%"></div><div class="chart-bar" style="--h:94%"></div></div>
+                  <div class="chart-labels"><span>Май</span><span>Июн</span><span>Июл</span><span>Авг</span><span>Сен</span><span>Окт</span><span>Ноя</span><span>Дек</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="metrics" class="section" aria-labelledby="metrics-title">
+      <div class="container">
+        <header class="section-header"><span class="section-tag">Ключевые метрики</span><h2 id="metrics-title">Метрики, которые <span class="gradient-text">определяют рост</span></h2></header>
+        <div class="cards">
+          <article class="card">
+            <button class="card-plus" type="button" aria-expanded="false" aria-label="Подробнее о метрике MRR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+            <div class="metric-info"><h3>MRR</h3><p class="green">$1.2M</p><p class="metric-trend">+12.4% к прошлому месяцу</p><p class="metric-note">Регулярная месячная выручка: сумма всех активных подписок в пересчёте на месяц.</p></div>
+          </article>
+          <article class="card">
+            <button class="card-plus" type="button" aria-expanded="false" aria-label="Подробнее о метрике ARR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+            <div class="metric-info"><h3>ARR</h3><p class="blue">$14.4M</p><p class="metric-trend">+9.1% к прошлому кварталу</p><p class="metric-note">Регулярная годовая выручка: MRR × 12. Показывает масштаб бизнеса.</p></div>
+          </article>
+          <article class="card">
+            <button class="card-plus" type="button" aria-expanded="false" aria-label="Подробнее о метрике Churn Rate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+            <div class="metric-info"><h3>Churn Rate</h3><p class="red">2.3%</p><p class="metric-trend">−0.5 п.п. к прошлому месяцу</p><p class="metric-note">Отток: доля клиентов, отменивших подписку за месяц. Чем ниже, тем лучше.</p></div>
+          </article>
+          <article class="card">
+            <button class="card-plus" type="button" aria-expanded="false" aria-label="Подробнее о метрике LTV:CAC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+            <div class="metric-info"><h3>LTV:CAC</h3><p class="blue">4.5x</p><p class="metric-trend">Цель: больше 3x</p><p class="metric-note">Сколько приносит клиент за всё время относительно стоимости его привлечения.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-header"><span class="section-tag">Возможности</span><h2 id="features-title">Что NEXUS <span class="gradient-text">умет</span></h2></header>
+        <div class="cards">
+          <article class="card card--feature"><h3>Сбор данных</h3><p>Автоматический импорт из Stripe, PostgreSQL, MongoDB и CRM-систем.</p></article>
+          <article class="card card--feature"><h3>Визуализация</h3><p>Графики MRR, оттока, удержания и unit-экономики в реальном времени.</p></article>
+          <article class="card card--feature"><h3>Воронки</h3><p>Конверсия на каждом этапе: от первого визита до оплаты.</p></article>
+          <article class="card card--feature"><h3>Экспорт</h3><p>Отчёты в CSV и JSON или прямая интеграция с BI-инструментами.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="funnels" class="funnels" aria-labelledby="funnels-title">
+      <div class="container">
+        <header class="section-header"><span class="section-tag">Воронки конверсии</span><h2 id="funnels-title">Оптимизируйте каждый <span class="gradient-text">шаг</span></h2></header>
+        <div class="funnel">
+          <div class="funnel-step"><div class="funnel-step-number">1</div><div class="funnel-step-content"><h3>Привлечение</h3><p>25 000 визитов в месяц</p></div></div>
+          <div class="funnel-step"><div class="funnel-step-number">2</div><div class="funnel-step-content"><h3>Активация</h3><p>12.5% регистрируются</p></div></div>
+          <div class="funnel-step"><div class="funnel-step-number">3</div><div class="funnel-step-content"><h3>Удержание</h3><p>67% на 30-й день</p></div></div>
+          <div class="funnel-step"><div class="funnel-step-number">4</div><div class="funnel-step-content"><h3>Рекомендации</h3><p>15% приглашают коллег</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="cta" aria-labelledby="cta-title">
+      <div class="container">
+        <h2 id="cta-title">Готовы контролировать свои финансы?</h2><p>Регистрация занимает 2 минуты. Первые данные — уже через 5 минут.</p><button class="btn btn-primary js-launch" type="button">Запустить бесплатную версию</button>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a href="#" class="logo" aria-label="NEXUS — главная">NEXUS</a><p>Панель управления финансами для SaaS-компаний. Точные метрики, инсайты и контроль.</p></div>
+        <nav class="footer-links" aria-label="Навигация по футеру">
+          <div class="footer-col"><h4>Продукт</h4><ul><li><a href="#metrics">Метрики</a></li><li><a href="#features">Возможности</a></li><li><a href="#funnels">Воронки</a></li></ul></div>
+          <div class="footer-col"><h4>Ресурсы</h4><ul><li>Документация</li><li>API</li><li>Частые вопросы</li></ul></div>
+          <div class="footer-col"><h4>Компания</h4><ul><li>О нас</li><li>Блог</li><li>Контакты</li></ul></div>
+        </nav>
+      </div>
+      <div class="footer-bottom"><p>© 2026 NEXUS. Все права защищены.</p><p>Демо-сайт для портфолио</p></div>
+    </div>
+  </footer>
+
+  <!-- Launch Free Version Modal -->
+  <div class="modal-overlay" id="freeVersionModal" role="dialog" aria-modal="true" aria-labelledby="freeVersionTitle">
+    <div class="modal">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть модальное окно">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="modal-form">
+        <h3 id="freeVersionTitle">Запустите бесплатную версию</h3>
+        <p>Заполните форму для доступа к бесплатной версии.</p>
+        <form id="freeVersionForm" novalidate>
+          <div class="form-group">
+            <label for="freeName">Имя</label>
+            <input type="text" id="freeName" name="name" placeholder="Ваше имя" required>
+            <span class="form-error">Введите имя</span>
+          </div>
+          <div class="form-group">
+            <label for="freeEmail">Email</label>
+            <input type="email" id="freeEmail" name="email" placeholder="your@company.com" required>
+            <span class="form-error">Введите корректный email</span>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Получить доступ</button>
+          <p style="margin:14px 0 0;font-size:0.75rem;text-align:center;">Демо-форма: данные никуда не отправляются.</p>
+        </form>
+      </div>
+      <div class="modal-done" role="status">
+        <h3>Готово!</h3>
+        <p>Ссылка на бесплатную версию придёт на <span id="doneEmail"></span></p>
+        <button type="button" class="btn btn-primary" data-close>Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('freeVersionModal');
+      const modalCard = modal.querySelector('.modal');
+      const form = document.getElementById('freeVersionForm');
+      const nameInput = document.getElementById('freeName');
+      const emailInput = document.getElementById('freeEmail');
+      let lastFocus = null;
+
+      function openModal() {
+        lastFocus = document.activeElement;
+        modalCard.classList.remove('done');
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => nameInput.focus(), 100);
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+        if (lastFocus) lastFocus.focus({ preventScroll: true });
+      }
+
+      document.querySelectorAll('.js-launch').forEach(btn => btn.addEventListener('click', openModal));
+      modal.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeModal));
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const okName = nameInput.value.trim().length >= 2;
+        const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+        nameInput.classList.toggle('error', !okName);
+        emailInput.classList.toggle('error', !okEmail);
+        if (!okName) { nameInput.focus(); return; }
+        if (!okEmail) { emailInput.focus(); return; }
+        document.getElementById('doneEmail').textContent = email;
+        modalCard.classList.add('done');
+        form.reset();
+      });
+      [nameInput, emailInput].forEach(input => input.addEventListener('input', () => input.classList.remove('error')));
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (modal.classList.contains('open')) closeModal();
+        else setMenu(false);
+      });
+
+      // Plus buttons on metric cards: show what the metric means
+      document.querySelectorAll('.card-plus').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const open = btn.closest('.card').classList.toggle('open');
+          btn.setAttribute('aria-expanded', open);
+        });
+      });
+
+      // Smooth scroll + mobile menu
+      const navLinks = document.querySelectorAll('.nav-links a, .mobile-menu a');
+      navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+          const href = link.getAttribute('href');
+          if (href.startsWith('#')) {
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) {
+              const headerHeight = document.querySelector('header').offsetHeight;
+              const targetPos = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+              window.scrollTo({ top: targetPos, behavior: 'smooth' });
+            }
+          }
+        });
+      });
+
+      const menuToggle = document.querySelector('.menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      function setMenu(open) {
+        menuToggle.setAttribute('aria-expanded', open);
+        menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+        mobileMenu.classList.toggle('open', open);
+      }
+      menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+      mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+      // Scroll spy
+      const sections = document.querySelectorAll('section[id]');
+      const spyLinks = document.querySelectorAll('.nav-links a');
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY + 100;
+        sections.forEach(sec => { const top = sec.offsetTop; const height = sec.offsetHeight; const id = sec.getAttribute('id'); if (scrollY >= top && scrollY < top + height) { spyLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id)); } });
+      }, { passive: true });
+
+      // Reveal on scroll
+      const revealElements = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } }); }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+      revealElements.forEach(el => revealObserver.observe(el));
+    });
+  </script>
+</body>
+</html>

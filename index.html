@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxim | Web Development — Landing Pages & E-Commerce</title>
+<meta name="description" content="I build modern one-page websites and online stores with clean HTML, CSS and JavaScript. Fast, affordable, no bloat.">
+<meta property="og:title" content="Maxim | Web Development">
+<meta property="og:description" content="Modern one-page websites and online stores with clean HTML, CSS and JavaScript.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237fd6c2'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' fill='none' stroke='%230b1412' stroke-width='3.4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg:#0d1014;
+    --bg2:#13171d;
+    --card:#171c23;
+    --border:#252c36;
+    --fg:#e4e8ee;
+    --muted:#8b94a3;
+    --accent:#7fd6c2;
+    --accent-soft:rgba(127,214,194,0.12);
+    --accent2:#8fb4e6;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.65; overflow-x:hidden; }
+  h1,h2,h3 { font-family:'Space Grotesk',system-ui,sans-serif; letter-spacing:-0.02em; }
+  a { color:inherit; text-decoration:none; }
+  .container { width:100%; max-width:1100px; margin:0 auto; padding:0 24px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; padding:12px 24px; border-radius:10px; font-weight:600; font-size:0.9rem; border:1px solid transparent; cursor:pointer; transition:all 0.2s ease; }
+  .btn-primary { background:var(--accent); color:#0b1412; }
+  .btn-primary:hover { background:#94e0cf; transform:translateY(-1px); }
+  .btn-ghost { background:transparent; color:var(--fg); border:1px solid var(--border); }
+  .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0; background:rgba(13,16,20,0.82); backdrop-filter:blur(18px); border-bottom:1px solid rgba(37,44,54,0.6); }
+  .nav-wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.15rem; letter-spacing:0.04em; }
+
+  .hero { padding:150px 0 90px; text-align:center; }
+  .hero h1 { font-size:clamp(2rem,5.5vw,3.2rem); line-height:1.12; margin-bottom:20px; }
+  .gradient { background:linear-gradient(120deg,var(--accent) 0%,var(--accent2) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero p { color:var(--muted); font-size:1.05rem; max-width:580px; margin:0 auto 34px; }
+  .hero-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+  .projects { padding:70px 0 90px; scroll-margin-top:40px; }
+  .section-head { text-align:center; margin-bottom:46px; }
+  .section-title { font-size:clamp(1.6rem,4vw,2.1rem); margin-bottom:12px; }
+  .section-desc { color:var(--muted); font-size:0.95rem; max-width:560px; margin:0 auto; }
+
+  .grid { display:grid; gap:22px; grid-template-columns:1fr; }
+  @media (min-width:620px) { .grid { grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1020px) { .grid { grid-template-columns:repeat(3,1fr); } }
+
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; padding:26px; display:flex; flex-direction:column; height:100%; transition:border-color 0.25s ease, transform 0.25s ease; }
+  .card:hover { border-color:rgba(127,214,194,0.45); transform:translateY(-3px); }
+  .card .shot { display:block; width:calc(100% + 52px); max-width:none; height:auto; aspect-ratio:8/5; object-fit:cover; margin:-26px -26px 22px; border-bottom:1px solid var(--border); }
+  .card .tag { display:inline-block; align-self:flex-start; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.09em; color:var(--accent); background:var(--accent-soft); padding:5px 10px; border-radius:6px; margin-bottom:16px; }
+  .card h3 { font-size:1.1rem; margin-bottom:8px; }
+  .card p { color:var(--muted); font-size:0.875rem; line-height:1.6; margin-bottom:18px; flex:1; }
+  .card .meta { display:flex; gap:7px; flex-wrap:wrap; margin-top:auto; }
+  .card .meta span { font-size:0.72rem; background:rgba(255,255,255,0.03); border:1px solid var(--border); padding:4px 9px; border-radius:6px; color:var(--muted); }
+  .card-btn { display:flex; align-items:center; justify-content:center; width:100%; margin-top:18px; padding:11px; border-radius:9px; background:var(--accent); color:#0b1412; font-weight:600; font-size:0.85rem; transition:background 0.2s ease; }
+  .card-btn:hover { background:#94e0cf; }
+
+  .cta { padding:80px 0; text-align:center; background:var(--bg2); border-top:1px solid var(--border); }
+  .cta h2 { margin-bottom:12px; font-size:clamp(1.5rem,3.5vw,1.9rem); }
+  .cta p { color:var(--muted); margin:0 auto 26px; max-width:460px; }
+
+  footer { padding:36px 0; text-align:center; color:var(--muted); font-size:0.82rem; }
+
+  .reveal { opacity:0; transform:translateY(20px); transition:opacity 0.5s ease, transform 0.5s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav>
+  <div class="container nav-wrap">
+    <a href="#" class="logo">MAXIM</a>
+    <a href="https://t.me/lMaksonI" class="btn btn-primary" target="_blank" rel="noopener">Contact on Telegram</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <h1>Websites that<br><span class="gradient">bring customers</span></h1>
+    <p>I build one-page websites and online stores using clean HTML, CSS and JavaScript. No frameworks, no bloat — just fast loading and clear design. I work with clients from any country.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View my work</a>
+      <a href="https://t.me/lMaksonI" class="btn btn-ghost" target="_blank" rel="noopener">Message me on Telegram</a>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="projects">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title reveal">My work</h2>
+      <p class="section-desc reveal">Landing pages, online stores and dashboards built with pure HTML, CSS and JavaScript. FlowMetrics, NOVA, REVERIE and NEXUS are concept projects; Jewelry Shine is a live client store. Each site opens in a browser — no servers, no databases.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <img class="shot" src="img/flowmetrics.jpg" width="800" height="500" loading="lazy" alt="FlowMetrics website preview">
+        <span class="tag">SaaS landing</span>
+        <h3>FlowMetrics</h3>
+        <p>Analytics landing page for a SaaS product: pricing calculator, interactive MRR chart, demo access flow and lead capture form.</p>
+        <div class="meta"><span>HTML</span><span>CSS</span><span>JS</span><span>Charts</span></div>
+        <a class="card-btn" href="01-saas-landing/">View live site</a>
+      </article>
+      <article class="card reveal">
+        <img class="shot" src="img/nova.jpg" width="800" height="500" loading="lazy" alt="NOVA website preview">
+        <span class="tag">Creative agency</span>
+        <h3>NOVA</h3>
+        <p>Design and branding agency site: filterable case studies, accordion services, testimonial slider and project detail modals.</p>
+        <div class="meta"><span>HTML</span><span>CSS</span><span>JS</span><span>Animation</span></div>
+        <a class="card-btn" href="02-creative-agency/">View live site</a>
+      </article>
+      <article class="card reveal">
+        <img class="shot" src="img/reverie.jpg" width="800" height="500" loading="lazy" alt="REVERIE website preview">
+        <span class="tag">E-commerce</span>
+        <h3>REVERIE</h3>
+        <p>Fashion storefront: category filter, cart and favourites drawers, size and colour selection, promo codes and checkout.</p>
+        <div class="meta"><span>HTML</span><span>CSS</span><span>JS</span><span>Shop</span></div>
+        <a class="card-btn" href="03-fashion-ecommerce/">View live site</a>
+      </article>
+      <article class="card reveal">
+        <img class="shot" src="img/nexus.jpg" width="800" height="500" loading="lazy" alt="NEXUS website preview">
+        <span class="tag">Fintech dashboard</span>
+        <h3>NEXUS</h3>
+        <p>Finance dashboard interface: MRR, ARR, churn and LTV metrics, conversion funnels and a signup modal with validation.</p>
+        <div class="meta"><span>HTML</span><span>CSS</span><span>JS</span><span>Dashboard</span></div>
+        <a class="card-btn" href="04-fintech-dashboard/">View live site</a>
+      </article>
+      <article class="card reveal">
+        <img class="shot" src="img/jewelry.jpg" width="800" height="500" loading="lazy" alt="Jewelry Shine website preview">
+        <span class="tag">Jewellery storefront</span>
+        <h3>Jewelry Shine</h3>
+        <p>Live client project for a jewellery brand: product catalogue of chains, bracelets, rings and earrings, Telegram-based ordering and a bilingual Romanian/Russian interface.</p>
+        <div class="meta"><span>HTML</span><span>CSS</span><span>JS</span><span>E-commerce</span></div>
+        <a class="card-btn" href="https://maximdevop.github.io/shop/" target="_blank" rel="noopener">View live site</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2>Have a project in mind?</h2>
+    <p>Tell me what you need — I'll reply with a price and timeline the same day.</p>
+    <a href="https://t.me/lMaksonI" class="btn btn-primary" target="_blank" rel="noopener">Message me on Telegram</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 Maxim. Web development for small and medium business.</p>
+  </div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

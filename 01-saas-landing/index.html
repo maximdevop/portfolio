@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowMetrics — Аналитика для SaaS</title>
+<meta name="description" content="FlowMetrics — аналитика для B2B SaaS: MRR, когорты, LTV, прогноз оттока. Без SQL и инженеров.">
+<style>
+  :root{
+    --bg:#080d16;
+    --bg-elev:#0f1725;
+    --fg:#eef2f8;
+    --muted:#78859c;
+    --accent:#00d4aa;
+    --accent-2:#0a84ff;
+    --card:#111a29;
+    --line:#1d2839;
+    --danger:#ff5c5c;
+    --grad:linear-gradient(135deg,#00d4aa,#0a84ff);
+    --maxw:1180px;
+    --t:.25s cubic-bezier(.4,0,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);color:var(--fg);line-height:1.65;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em;font-weight:700}
+  a{color:inherit;text-decoration:none}
+  ul{list-style:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,select,textarea{font:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  .muted{color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:9px;font-weight:600;font-size:.88rem;
+    transition:transform var(--t),box-shadow var(--t),background var(--t),border-color var(--t),color var(--t);
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn:hover{transform:translateY(-2px)}
+  .btn--primary{background:var(--grad);color:#04101a}
+  .btn--primary:hover{box-shadow:0 12px 32px rgba(0,212,170,.28)}
+  .btn--ghost{border-color:var(--line);color:var(--fg)}
+  .btn--ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn--sm{padding:9px 15px;font-size:.8rem}
+  .btn--block{width:100%}
+
+  /* header */
+  .hdr{position:fixed;inset:0 0 auto 0;z-index:90;transition:background var(--t),border-color var(--t);border-bottom:1px solid transparent}
+  .hdr.scrolled{background:rgba(8,13,22,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:22px;height:70px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.1rem;letter-spacing:-.02em}
+  .logo-mark{width:28px;height:28px;border-radius:8px;background:var(--grad);display:grid;place-items:center;flex:none}
+  .logo-mark svg{width:15px;height:15px;stroke:#04101a;stroke-width:2.6;fill:none}
+  .nav-links{display:none;gap:28px;font-size:.86rem}
+  .nav-links a{color:var(--muted);transition:color var(--t)}
+  .nav-links a:hover{color:var(--fg)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .nav-right .btn--ghost{display:none}
+  .burger{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+  .burger i{display:block;width:17px;height:1.5px;background:var(--fg);position:relative;transition:background var(--t)}
+  .burger i::before,.burger i::after{content:'';position:absolute;left:0;width:17px;height:1.5px;background:var(--fg);transition:transform var(--t)}
+  .burger i::before{top:-5px}.burger i::after{top:5px}
+  .burger[aria-expanded="true"] i{background:transparent}
+  .burger[aria-expanded="true"] i::before{transform:translateY(5px) rotate(45deg)}
+  .burger[aria-expanded="true"] i::after{transform:translateY(-5px) rotate(-45deg)}
+  .mmenu{
+    position:fixed;left:0;right:0;top:70px;z-index:89;background:#0b1220;border-bottom:1px solid var(--line);
+    padding:10px 22px 22px;display:grid;gap:2px;
+    opacity:0;visibility:hidden;transform:translateY(-10px);pointer-events:none;transition:opacity var(--t),transform var(--t),visibility var(--t);
+  }
+  .mmenu.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .mmenu a{padding:13px 0;border-bottom:1px solid var(--line);font-size:1rem}
+  .mmenu .btn{margin-top:14px;justify-content:center}
+
+  /* hero */
+  .hero{position:relative;padding:140px 0 90px;overflow:hidden}
+  .hero::before{
+    content:'';position:absolute;left:50%;top:-30%;width:min(1000px,140vw);height:min(760px,100vh);
+    transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(0,212,170,.13),rgba(10,132,255,.05) 45%,transparent 70%);
+  }
+  .hero-in{position:relative;z-index:2;display:grid;gap:46px;align-items:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;
+    background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.4);color:var(--accent);
+    font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:22px;
+  }
+  .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .hero h1{font-size:clamp(2.4rem,6.4vw,4.1rem);margin-bottom:22px}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero-sub{color:var(--muted);font-size:1.05rem;max-width:520px;margin-bottom:34px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
+  .hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;padding-top:30px;border-top:1px solid var(--line);max-width:540px}
+  .hstat b{display:block;font-size:1.75rem;font-weight:700;letter-spacing:-.03em}
+  .hstat span{font-size:.78rem;color:var(--muted)}
+
+  /* dashboard preview (interactive) */
+  .dash{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    box-shadow:0 30px 70px -20px rgba(0,0,0,.6);
+  }
+  .dash-top{display:flex;align-items:center;gap:8px;padding:13px 16px;background:var(--bg-elev);border-bottom:1px solid var(--line)}
+  .dots{display:flex;gap:6px}
+  .dots span{width:10px;height:10px;border-radius:50%}
+  .dots span:nth-child(1){background:#ff5f57}
+  .dots span:nth-child(2){background:#febc2e}
+  .dots span:nth-child(3){background:#28c840}
+  .dash-url{margin-left:10px;font-size:.7rem;color:var(--muted);font-family:ui-monospace,monospace}
+  .dash-body{padding:18px}
+  .dash-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .dash-tab{
+    padding:6px 12px;border-radius:7px;font-size:.72rem;font-weight:600;color:var(--muted);
+    border:1px solid transparent;transition:all var(--t);
+  }
+  .dash-tab:hover{color:var(--fg)}
+  .dash-tab[aria-selected="true"]{background:rgba(0,212,170,.12);border-color:rgba(0,212,170,.35);color:var(--accent)}
+  .dash-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .kpi{background:var(--bg-elev);border:1px solid var(--line);border-radius:9px;padding:11px}
+  .kpi span{display:block;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .kpi b{font-size:1rem;font-weight:700}
+  .kpi b.up{color:var(--accent)}
+  .kpi b.down{color:var(--danger)}
+  .chart-box{position:relative;height:170px;background:var(--bg-elev);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .chart-box svg{width:100%;height:100%;display:block;overflow:visible}
+  .chart-grid-line{stroke:#1d2839;stroke-width:1}
+  .chart-area{fill:url(#areaGrad)}
+  .chart-line{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .chart-line.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .chart-dot{fill:var(--accent);stroke:#0f1725;stroke-width:2}
+  .chart-tip{
+    position:absolute;background:#0a1220;border:1px solid var(--accent);border-radius:7px;padding:6px 9px;
+    font-size:.68rem;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:3;
+    transform:translate(-50%,-125%);
+  }
+  .chart-tip.on{opacity:1}
+  .dash-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:.66rem;color:var(--muted)}
+
+  /* sections */
+  .sec{padding:94px 0}
+  .sec--alt{background:var(--bg-elev);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-head{display:grid;gap:12px;margin-bottom:44px;max-width:640px}
+  .sec-head--center{text-align:center;margin-left:auto;margin-right:auto;justify-items:center}
+  .tag{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .sec-head h2{font-size:clamp(1.85rem,4vw,2.7rem)}
+  .sec-head p{color:var(--muted);font-size:.98rem}
+
+  /* features */
+  .fgrid{display:grid;gap:16px;grid-template-columns:1fr}
+  .fcard{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;
+    transition:border-color var(--t),transform var(--t);position:relative;overflow:hidden;
+  }
+  .fcard::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:var(--grad);opacity:0;transition:opacity var(--t)}
+  .fcard:hover{border-color:#2b3d55;transform:translateY(-3px)}
+  .fcard:hover::before{opacity:1}
+  .ficon{width:40px;height:40px;border-radius:10px;background:rgba(0,212,170,.1);display:grid;place-items:center;margin-bottom:16px}
+  .ficon svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2;fill:none}
+  .fcard h3{font-size:1.02rem;margin-bottom:8px}
+  .fcard p{color:var(--muted);font-size:.86rem}
+
+  /* calculator */
+  .calc{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+  .calc-panel,.calc-field{min-width:0}
+  .calc-field select{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg-elev);color:var(--fg)}
+  .calc-field select:focus{outline:none;border-color:var(--accent)}
+  .calc-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;display:grid;gap:20px;align-content:start}
+  .calc-field label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:9px}
+  .calc-field label b{color:var(--fg);font-weight:600}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:100px;
+    background:var(--line);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);
+    cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent);
+  }
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg)}
+  .calc-out{
+    background:linear-gradient(150deg,rgba(0,212,170,.12),rgba(10,132,255,.07));
+    border:1px solid rgba(0,212,170,.3);border-radius:14px;padding:28px;display:grid;gap:16px;align-content:start;
+  }
+  .calc-out h3{font-size:1rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:.72rem}
+  .calc-price{font-size:clamp(2rem,5vw,2.8rem);font-weight:700;letter-spacing:-.03em}
+  .calc-price small{font-size:.9rem;font-weight:400;color:var(--muted);letter-spacing:0}
+  .calc-list{display:grid;gap:9px;font-size:.85rem}
+  .calc-list li{display:flex;gap:9px;align-items:flex-start;color:#c7d2e0}
+  .calc-list svg{width:15px;height:15px;stroke:var(--accent);flex:none;margin-top:3px}
+  .calc-note{font-size:.72rem;color:var(--muted)}
+
+  /* steps */
+  .steps{display:grid;gap:22px}
+  .step{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+  .step-n{
+    width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+    display:grid;place-items:center;font-weight:700;color:var(--accent);font-size:.95rem;flex:none;
+  }
+  .step h3{font-size:1.02rem;margin-bottom:5px}
+  .step p{color:var(--muted);font-size:.86rem}
+
+  /* pricing */
+  .pricing-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:34px;font-size:.84rem;color:var(--muted)}
+  .switch{
+    width:52px;height:28px;border-radius:100px;background:var(--line);position:relative;transition:background var(--t);
+  }
+  .switch::after{
+    content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:var(--fg);transition:transform var(--t),background var(--t);
+  }
+  .switch[aria-checked="true"]{background:rgba(0,212,170,.3)}
+  .switch[aria-checked="true"]::after{transform:translateX(24px);background:var(--accent)}
+  .save-pill{background:rgba(0,212,170,.14);color:var(--accent);font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:100px}
+  .pgrid{display:grid;gap:18px;grid-template-columns:1fr}
+  .pcard{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;
+    display:flex;flex-direction:column;gap:16px;position:relative;transition:border-color var(--t),transform var(--t);
+  }
+  .pcard:hover{transform:translateY(-4px)}
+  .pcard.hot{border-color:rgba(0,212,170,.5);box-shadow:0 0 0 1px rgba(0,212,170,.25)}
+  .hot-flag{
+    position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--grad);color:#04101a;
+    font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:100px;
+  }
+  .pname{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .pprice{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;display:flex;align-items:baseline;gap:5px}
+  .pprice small{font-size:.82rem;font-weight:400;color:var(--muted)}
+  .pdesc{font-size:.82rem;color:var(--muted);min-height:2.4em}
+  .plist{display:grid;gap:11px;font-size:.85rem;flex:1}
+  .plist li{display:flex;gap:9px;align-items:flex-start;color:#c7d2e0}
+  .plist li svg{width:15px;height:15px;flex:none;margin-top:3px}
+  .plist li.yes svg{stroke:var(--accent)}
+  .plist li.no{color:#4d5a6e}
+  .plist li.no svg{stroke:#33415a}
+
+  /* testimonials */
+  .tst-wrap{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  .tst-track{display:flex;transition:transform .42s cubic-bezier(.4,0,.2,1)}
+  .tst-item{flex:0 0 100%;padding:clamp(26px,4.5vw,48px);display:grid;gap:22px;align-content:start}
+  .tst-quote{font-size:clamp(1rem,2vw,1.28rem);line-height:1.55;letter-spacing:-.01em}
+  .tst-quote::before{content:'\201C';color:var(--accent);margin-right:2px}
+  .who{display:flex;align-items:center;gap:12px}
+  .who-av{
+    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+    font-weight:700;font-size:.8rem;color:#04101a;
+  }
+  .who b{display:block;font-size:.9rem;font-weight:600}
+  .who span{font-size:.76rem;color:var(--muted)}
+  .tst-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:14px}
+  .tst-dots{display:flex;gap:7px}
+  .tdot{width:7px;height:7px;border-radius:50%;background:#33415a;transition:all var(--t)}
+  .tdot[aria-current="true"]{background:var(--accent);width:20px;border-radius:100px}
+  .arrows{display:flex;gap:8px}
+  .arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:border-color var(--t)}
+  .arrow:hover{border-color:var(--fg)}
+  .arrow svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none}
+
+  /* contact */
+  .contact-grid{display:grid;gap:34px}
+  .form{display:grid;gap:14px}
+  .fld{display:grid;gap:6px}
+  .fld label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .fld input,.fld textarea,.fld select{
+    width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg-elev);
+    color:var(--fg);transition:border-color var(--t),background var(--t);
+  }
+  .fld textarea{resize:vertical;min-height:96px}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--accent)}
+  .fld.invalid input,.fld.invalid textarea{border-color:var(--danger)}
+  .fld .err{font-size:.72rem;color:#ff8f8f;display:none}
+  .fld.invalid .err{display:block}
+  .fnote{font-size:.72rem;color:var(--muted)}
+  .success{
+    border:1px solid rgba(0,212,170,.45);background:rgba(0,212,170,.08);border-radius:14px;
+    padding:26px;display:none;gap:9px;
+  }
+  .success.show{display:grid}
+  .success h3{color:var(--accent);font-size:1.1rem}
+  .contact-side{display:grid;gap:14px;align-content:start}
+  .side-item{border-top:1px solid var(--line);padding-top:14px}
+  .side-item span{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .side-item a,.side-item b{font-size:.95rem;font-weight:500}
+  .side-item a:hover{color:var(--accent)}
+
+  /* footer */
+  .ftr{border-top:1px solid var(--line);padding:52px 0 26px;background:#060a11}
+  .ftr-grid{display:grid;gap:30px;margin-bottom:34px}
+  .ftr-grid p{color:var(--muted);font-size:.84rem;max-width:280px;margin-top:12px}
+  .ftr-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .ftr-cols h4{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .ftr-cols li{margin-bottom:7px;font-size:.84rem;color:#b9c4d2}
+  .ftr-cols a:hover{color:var(--accent)}
+  .ftr-bottom{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:.76rem;color:var(--muted)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;visibility:hidden;opacity:0;transition:opacity var(--t),visibility var(--t)}
+  .modal.open{visibility:visible;opacity:1}
+  .modal-bd{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+  .modal-card{
+    position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--bg-elev);
+    border:1px solid #2b3d55;border-radius:16px;padding:clamp(22px,4vw,34px);
+    display:grid;gap:16px;transform:translateY(14px);transition:transform var(--t);
+  }
+  .modal.open .modal-card{transform:none}
+  .modal-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);display:grid;place-items:center}
+  .modal-x:hover{background:rgba(255,255,255,.12)}
+  .modal-x svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.4;fill:none}
+  .modal-card h2{font-size:1.35rem}
+  .modal-card p.lead{color:var(--muted);font-size:.88rem}
+  .modal-done{display:none;gap:12px;justify-items:center;text-align:center;padding:20px 0}
+  .modal-done.show{display:grid}
+  .ring{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--accent);display:grid;place-items:center;color:var(--accent)}
+  .ring svg{width:25px;height:25px;stroke:currentColor;stroke-width:2.2;fill:none}
+
+  /* toast */
+  .toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;display:grid;gap:8px;width:min(400px,calc(100% - 32px))}
+  .toast{
+    background:var(--fg);color:#08101c;border-radius:8px;padding:12px 15px;font-size:.82rem;font-weight:500;
+    display:flex;align-items:center;gap:9px;box-shadow:0 14px 34px rgba(0,0,0,.5);
+    animation:tin .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .toast svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.6;fill:none;flex:none}
+  .toast.out{animation:tout .24s forwards}
+  @keyframes tin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes tout{to{opacity:0;transform:translateY(7px) scale(.98)}}
+
+  /* reveal */
+  .js .rv{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+  .js .rv.in{opacity:1;transform:none}
+
+  @media(min-width:640px){
+    .fgrid{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(2,1fr);gap:26px}
+    .pgrid{grid-template-columns:repeat(2,1fr)}
+    .ftr-grid{grid-template-columns:1fr 1.4fr}
+    .ftr-cols{grid-template-columns:repeat(4,1fr)}
+  }
+  @media(min-width:900px){
+    .nav-links{display:flex}
+    .nav-right .btn--ghost{display:inline-flex}
+    .burger{display:none}
+    .mmenu{display:none}
+    .hero-in{grid-template-columns:1.05fr .95fr;gap:52px}
+    .fgrid{grid-template-columns:repeat(4,1fr)}
+    .steps{grid-template-columns:repeat(4,1fr)}
+    .pgrid{grid-template-columns:repeat(3,1fr)}
+    .calc{grid-template-columns:1fr .85fr;gap:34px}
+    .contact-grid{grid-template-columns:1.15fr .85fr;gap:56px}
+    .sec{padding:110px 0}
+  }
+  @media(max-width:430px){.nav-right .btn--primary{display:none}}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+    .js .rv{opacity:1;transform:none}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <nav class="nav" aria-label="Основная навигация">
+      <a class="logo" href="#top">
+        <span class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+        FlowMetrics
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Возможности</a></li>
+        <li><a href="#calc">Тарифы</a></li>
+        <li><a href="#how">Как работает</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="#calc" class="btn btn--ghost btn--sm">Цены</a>
+        <a href="#contact" class="btn btn--primary btn--sm">Начать бесплатно</a>
+        <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mmenu"><i></i></button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div class="mmenu" id="mmenu">
+  <a href="#features">Возможности</a>
+  <a href="#calc">Тарифы</a>
+  <a href="#how">Как работает</a>
+  <a href="#reviews">Отзывы</a>
+  <a href="#contact" class="btn btn--primary">Начать бесплатно</a>
+</div>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-in">
+        <div>
+          <span class="badge">Новое: ИИ-прогноз оттока</span>
+          <h1>Аналитика, которая <span class="grad-text">двигает метрики</span></h1>
+          <p class="hero-sub">Подключите Stripe, Amplitude и вашу БД за 15 минут. Воронки, когорты, LTV и прогноз оттока — без SQL и инженеров.</p>
+          <div class="hero-actions">
+            <button class="btn btn--primary" id="tryDemo">
+              Открыть демо
+              <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <a href="#calc" class="btn btn--ghost">Посчитать цену</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat"><b>2 300+</b><span>SaaS-компаний</span></div>
+            <div class="hstat"><b>$480M</b><span>ARR под управлением</span></div>
+            <div class="hstat"><b>94%</b><span>Retention после года</span></div>
+            <div class="hstat"><b>15 мин</b><span>Настройка</span></div>
+          </div>
+        </div>
+
+        <div class="dash" id="dash">
+          <div class="dash-top">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="dash-url">app.flowmetrics.io/overview</span>
+          </div>
+          <div class="dash-body">
+            <div class="dash-tabs" role="tablist">
+              <button class="dash-tab" role="tab" data-period="3" aria-selected="false">3 мес</button>
+              <button class="dash-tab" role="tab" data-period="6" aria-selected="false">6 мес</button>
+              <button class="dash-tab" role="tab" data-period="12" aria-selected="true">12 мес</button>
+            </div>
+            <div class="dash-kpis">
+              <div class="kpi"><span>MRR</span><b class="up" id="kpiMrr">$162K</b></div>
+              <div class="kpi"><span>Churn</span><b class="down" id="kpiChurn">2.1%</b></div>
+              <div class="kpi"><span>LTV:CAC</span><b id="kpiLtv">4.5x</b></div>
+            </div>
+            <div class="chart-box" id="chartBox">
+              <svg id="chartSvg" viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label="График MRR">
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00d4aa" stop-opacity=".35"/>
+                    <stop offset="100%" stop-color="#00d4aa" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <g id="gridLines"></g>
+                <path id="areaPath" class="chart-area"/>
+                <path id="linePath" class="chart-line"/>
+                <g id="dotsGroup"></g>
+              </svg>
+              <div class="chart-tip" id="chartTip"></div>
+            </div>
+            <div class="dash-foot">
+              <span id="dashRange">Янв — Дек 2026</span>
+              <span>Обновлено только что</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--alt" id="features">
+    <div class="wrap">
+      <div class="sec-head sec-head--center rv">
+        <span class="tag">Возможности</span>
+        <h2>Всё для роста <span class="grad-text">SaaS</span></h2>
+        <p>От подключения источников до ИИ-инсайтов — полный цикл продуктовой аналитики.</p>
+      </div>
+      <div class="fgrid">
+        <article class="fcard rv">
+          <div class="ficon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <h3>50+ интеграций</h3>
+          <p>Stripe, Paddle, Amplitude, Mixpanel, HubSpot, PostgreSQL, BigQuery — подключение в клики.</p>
+        </article>
+        <article class="fcard rv">
+          <div class="ficon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <h3>Единая модель данных</h3>
+          <p>Пользователь = Компания = Подписка = Доход. Связываем события с биллингом автоматически.</p>
+        </article>
+        <article class="fcard rv">
+          <div class="ficon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <h3>Когорты из коробки</h3>
+          <p>Retention, LTV, payback period по любым сегментам. Сравнение когорт за секунды.</p>
+        </article>
+        <article class="fcard rv">
+          <div class="ficon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <h3>ИИ-прогноз оттока</h3>
+          <p>ML находит клиентов в зоне риска за 30 дней. Авто-триггеры в HubSpot и Intercom.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="calc">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="tag">Тарифы</span>
+        <h2>Посчитайте свою цену</h2>
+        <p>Платите за объём ARR под управлением. Неограниченные пользователи во всех планах.</p>
+      </div>
+
+      <div class="calc">
+        <div class="calc-panel rv">
+          <div class="calc-field">
+            <label for="rngMrr">Месячная выручка (MRR) <b id="lblMrr">$120 000</b></label>
+            <input type="range" id="rngMrr" min="10000" max="2000000" step="10000" value="120000">
+          </div>
+          <div class="calc-field">
+            <label for="rngSeats">Пользователей в команде <b id="lblSeats">8</b></label>
+            <input type="range" id="rngSeats" min="1" max="200" step="1" value="8">
+          </div>
+          <div class="calc-field">
+            <label for="selPlan">Что включить</label>
+            <select id="selPlan">
+              <option value="starter">Starter — базовая аналитика</option>
+              <option value="growth" selected>Growth — + ИИ-прогноз, API</option>
+              <option value="scale">Scale — + SSO, SLA, кастомные модели</option>
+            </select>
+          </div>
+          <p class="calc-note">Итог — демо-оценка. Точную цену зафиксируем на созвоне.</p>
+        </div>
+
+        <div class="calc-out rv">
+          <h3>Ваш план</h3>
+          <div class="calc-price" id="calcPrice">$299<small>/мес</small></div>
+          <ul class="calc-list" id="calcList"></ul>
+          <button class="btn btn--primary btn--block" id="calcGo">Оформить демо-доступ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--alt" id="how">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="tag">Как работает</span>
+        <h2>От данных к решениям за 4 шага</h2>
+        <p>Никаких ETL-пайплайнов и месяцев внедрения.</p>
+      </div>
+      <div class="steps">
+        <div class="step rv">
+          <div class="step-n">01</div>
+          <div><h3>Подключите источники</h3><p>OAuth-подключение Stripe и Amplitude за 30 секунд. История и схема подтянутся сами.</p></div>
+        </div>
+        <div class="step rv">
+          <div class="step-n">02</div>
+          <div><h3>Получите дашборды</h3><p>MRR, воронки активации, когорты, unit-экономика. Настройка drag-and-drop без SQL.</p></div>
+        </div>
+        <div class="step rv">
+          <div class="step-n">03</div>
+          <div><h3>Действуйте</h3><p>Алерты в Slack, вебхуки в CRM, авто-сегменты для кампаний. Данные работают, а не лежат.</p></div>
+        </div>
+        <div class="step rv">
+          <div class="step-n">04</div>
+          <div><h3>Растите</h3><p>ИИ-прогноз оттока подсказывает, кого удержать, а LTV-анализ — куда вкладывать в рекламу.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="reviews">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="tag">Отзывы</span>
+        <h2>Команды, которые растут</h2>
+      </div>
+      <div class="tst-wrap rv">
+        <div class="tst-track" id="tstTrack">
+          <div class="tst-item">
+            <p class="tst-quote">FlowMetrics сэкономил нам двух аналитиков и полгода разработки внутреннего BI. На второй неделе нашли проблему в онбординге, которая стоила $40к MRR в месяц.</p>
+            <div class="who">
+              <span class="who-av" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">МК</span>
+              <div><b>Мария Ковалёва</b><span>VP Product, DataLine</span></div>
+            </div>
+          </div>
+          <div class="tst-item">
+            <p class="tst-quote">Лучший ROI среди всех инструментов за год. ИИ-отток нашёл 17% клиентов в зоне риска, которых мы бы потеряли. Вернули 89% через таргетированные кампании.</p>
+            <div class="who">
+              <span class="who-av" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">АС</span>
+              <div><b>Андрей Смирнов</b><span>CEO, CloudDesk</span></div>
+            </div>
+          </div>
+          <div class="tst-item">
+            <p class="tst-quote">Наконец-то когорты считаются правильно. Раньше в Amplitude были дырки из-за несоответствия user_id. FlowMetrics связало всё автоматически.</p>
+            <div class="who">
+              <span class="who-av" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">ЕП</span>
+              <div><b>Елена Петрова</b><span>Head of Growth, FinFlow</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tst-ctrl">
+        <div class="tst-dots" id="tstDots"></div>
+        <div class="arrows">
+          <button class="arrow" id="tstPrev" aria-label="Предыдущий отзыв"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button class="arrow" id="tstNext" aria-label="Следующий отзыв"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--alt" id="pricing-plans">
+    <div class="wrap">
+      <div class="sec-head sec-head--center rv">
+        <span class="tag">Планы</span>
+        <h2>Простые тарифы</h2>
+        <p>Все планы включают неограниченных пользователей и все интеграции.</p>
+      </div>
+      <div class="pricing-toggle">
+        <span>Ежемесячно</span>
+        <button class="switch" id="billSwitch" role="switch" aria-checked="false" aria-label="Годовой биллинг"></button>
+        <span>Ежегодно</span>
+        <span class="save-pill">−20%</span>
+      </div>
+      <div class="pgrid">
+        <article class="pcard">
+          <span class="pname">Starter</span>
+          <div class="pprice">$0<small>/мес</small></div>
+          <p class="pdesc">Для ранних стартапов до $100к ARR</p>
+          <ul class="plist">
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>Все интеграции и дашборды</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>Когорты и воронки</li>
+            <li class="no"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><path d="M18 6L6 18M6 6l12 12"/></svg>ИИ-прогноз оттока</li>
+            <li class="no"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><path d="M18 6L6 18M6 6l12 12"/></svg>API и вебхуки</li>
+          </ul>
+          <button class="btn btn--ghost btn--block plan-btn" data-plan="Starter">Начать бесплатно</button>
+        </article>
+        <article class="pcard hot">
+          <span class="hot-flag">Популярный</span>
+          <span class="pname">Growth</span>
+          <div class="pprice">$299<small>/мес</small></div>
+          <p class="pdesc">Для растущих команд до $2М ARR</p>
+          <ul class="plist">
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>Всё из Starter</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>ИИ-прогноз оттока + LTV</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>API, вебхуки, алерты</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>Поддержка в Slack</li>
+          </ul>
+          <button class="btn btn--primary btn--block plan-btn" data-plan="Growth">Запустить демо</button>
+        </article>
+        <article class="pcard">
+          <span class="pname">Scale</span>
+          <div class="pprice">$799<small>/мес</small></div>
+          <p class="pdesc">Для scale-up и энтерпрайз до $10М ARR</p>
+          <ul class="plist">
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>Всё из Growth</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>SSO (SAML/OIDC), аудит-логи</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>SLA 99.9% и CSM</li>
+            <li class="yes"><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>Кастомные ML-модели</li>
+          </ul>
+          <button class="btn btn--ghost btn--block plan-btn" data-plan="Scale">Связаться</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div>
+          <div class="sec-head rv" style="margin-bottom:26px">
+            <span class="tag">Начать</span>
+            <h2>Подключите источники<br>за 15 минут</h2>
+            <p>Оставьте заявку — пришлём доступ к демо и поможем с настройкой.</p>
+          </div>
+          <form class="form" id="leadForm" novalidate>
+            <div class="fld" id="f-company">
+              <label for="company">Компания</label>
+              <input id="company" type="text" placeholder="Название компании" autocomplete="organization">
+              <span class="err">Укажите название</span>
+            </div>
+            <div class="fld" id="f-email">
+              <label for="email">Рабочий e-mail</label>
+              <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
+              <span class="err">Введите корректный e-mail</span>
+            </div>
+            <div class="fld">
+              <label for="arr">Текущий ARR</label>
+              <select id="arr">
+                <option>до $100к</option>
+                <option selected>$100к – $1М</option>
+                <option>$1М – $5М</option>
+                <option>больше $5М</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">
+              Получить демо-доступ
+              <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="fnote">Демо-форма: данные никуда не отправляются.</p>
+          </form>
+          <div class="success" id="leadSuccess" role="status">
+            <h3>Заявка принята</h3>
+            <p class="muted" id="leadSuccessText">Мы пришлём демо-доступ на почту в течение рабочего дня.</p>
+          </div>
+        </div>
+
+        <aside class="contact-side rv">
+          <div class="side-item"><span>Email</span><a href="mailto:hello@flowmetrics.io">hello@flowmetrics.io</a></div>
+          <div class="side-item"><span>Телефон</span><a href="tel:+74951234567">+7 495 123-45-67</a></div>
+          <div class="side-item"><span>Документация</span><b>docs.flowmetrics.io</b></div>
+          <div class="side-item"><span>Средний срок ответа</span><b>до 2 часов</b></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <a class="logo" href="#top">
+          <span class="logo-mark"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          FlowMetrics
+        </a>
+        <p>Аналитика для B2B SaaS. Превращаем разрозненные данные в решения.</p>
+      </div>
+      <div class="ftr-cols">
+        <div><h4>Продукт</h4><ul><li><a href="#features">Возможности</a></li><li><a href="#calc">Тарифы</a></li><li><a href="#how">Как работает</a></li></ul></div>
+        <div><h4>Ресурсы</h4><ul><li>Документация</li><li>API Reference</li><li>Changelog</li></ul></div>
+        <div><h4>Компания</h4><ul><li>О нас</li><li>Блог</li><li><a href="#contact">Контакты</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li>Privacy</li><li>Terms</li><li>Security</li></ul></div>
+      </div>
+    </div>
+    <div class="ftr-bottom">
+      <span>© 2026 FlowMetrics. Все права защищены.</span>
+      <span>Демо-сайт для портфолио</span>
+    </div>
+  </div>
+</footer>
+
+<!-- demo modal -->
+<div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+  <div class="modal-bd" data-close></div>
+  <div class="modal-card">
+    <button class="modal-x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <div id="demoForm">
+      <h2 id="demoTitle">Демо-доступ</h2>
+      <p class="lead">Оставьте рабочую почту — пришлём ссылку на песочницу с тестовыми данными.</p>
+      <form class="form" style="margin-top:16px" id="demoLead" novalidate>
+        <div class="fld" id="f-demail">
+          <label for="demail">Рабочий e-mail</label>
+          <input id="demail" type="email" placeholder="you@company.com">
+          <span class="err">Введите корректный e-mail</span>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Отправить ссылку</button>
+        <p class="fnote">Демо-форма: письмо не отправляется.</p>
+      </form>
+    </div>
+    <div class="modal-done" id="demoDone">
+      <div class="ring"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h3>Ссылка отправлена</h3>
+      <p class="muted" id="demoDoneText">Проверьте почту.</p>
+      <button class="btn btn--ghost btn--sm" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- header ---------- */
+  var hdr = document.getElementById('hdr');
+  function onScroll(){ hdr.classList.toggle('scrolled', window.scrollY > 10); }
+  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+
+  /* ---------- mobile menu ---------- */
+  var burger = document.getElementById('burger');
+  var mmenu = document.getElementById('mmenu');
+  function setMenu(open){
+    burger.setAttribute('aria-expanded', open ? 'true':'false');
+    mmenu.classList.toggle('open', open);
+  }
+  burger.addEventListener('click', function(){ setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
+  mmenu.addEventListener('click', function(e){ if(e.target.closest('a')) setMenu(false); });
+
+  /* ---------- toast ---------- */
+  function toast(msg){
+    var box = document.getElementById('toasts');
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>' + msg + '</span>';
+    box.appendChild(t);
+    setTimeout(function(){
+      t.classList.add('out');
+      setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 260);
+    }, 2600);
+  }
+
+  /* ---------- smooth anchors ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if(id.length < 2) return;
+      var el = document.querySelector(id);
+      if(!el) return;
+      e.preventDefault();
+      var top = el.getBoundingClientRect().top + window.pageYOffset - 76;
+      window.scrollTo({ top: Math.max(top,0), behavior:'smooth' });
+      setMenu(false);
+    });
+  });
+
+  /* ---------- interactive chart ---------- */
+  var SERIES = {
+    3:  { labels:['Окт','Ноя','Дек'],            mrr:[142000,155000,162000], churn:'2.1%', ltv:'4.5x', range:'Окт — Дек 2026' },
+    6:  { labels:['Июл','Авг','Сен','Окт','Ноя','Дек'], mrr:[140000,145000,138000,142000,155000,162000], churn:'2.3%', ltv:'4.3x', range:'Июл — Дек 2026' },
+    12: { labels:['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],
+          mrr:[85000,92000,105000,118000,125000,132000,140000,145000,138000,142000,155000,162000], churn:'2.1%', ltv:'4.5x', range:'Янв — Дек 2026' }
+  };
+  var curPeriod = 12;
+  var svg = document.getElementById('chartSvg');
+  var linePath = document.getElementById('linePath');
+  var areaPath = document.getElementById('areaPath');
+  var dotsGroup = document.getElementById('dotsGroup');
+  var gridLines = document.getElementById('gridLines');
+  var tip = document.getElementById('chartTip');
+  var chartBox = document.getElementById('chartBox');
+
+  var W = 400, H = 150, PAD = 8;
+
+  function drawChart(period){
+    // match the viewBox to the real size so dots and lines are not stretched
+    W = svg.clientWidth || 400; H = svg.clientHeight || 150;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var d = SERIES[period];
+    var data = d.mrr;
+    var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+    var span = (max - min) || 1;
+    var pts = data.map(function(v, i){
+      var x = PAD + (i / (data.length - 1)) * (W - PAD*2);
+      var y = H - PAD - ((v - min) / span) * (H - PAD*2);
+      return [x, y];
+    });
+
+    // grid
+    var g = '';
+    for(var i=1;i<=3;i++){
+      var gy = (H/4)*i;
+      g += '<line class="chart-grid-line" x1="0" y1="'+gy+'" x2="'+W+'" y2="'+gy+'"/>';
+    }
+    gridLines.innerHTML = g;
+
+    // smooth path
+    function smooth(points){
+      var d2 = 'M' + points[0][0].toFixed(1) + ',' + points[0][1].toFixed(1);
+      for(var i=0;i<points.length-1;i++){
+        var p0 = points[i], p1 = points[i+1];
+        var cx = (p0[0] + p1[0]) / 2;
+        d2 += ' C' + cx.toFixed(1) + ',' + p0[1].toFixed(1) + ' ' + cx.toFixed(1) + ',' + p1[1].toFixed(1) + ' ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1);
+      }
+      return d2;
+    }
+    var line = smooth(pts);
+    linePath.setAttribute('d', line);
+    linePath.classList.remove('draw');
+    void linePath.getBoundingClientRect();
+    linePath.classList.add('draw');
+
+    areaPath.setAttribute('d', line + ' L' + pts[pts.length-1][0].toFixed(1) + ',' + H + ' L' + pts[0][0].toFixed(1) + ',' + H + ' Z');
+
+    // dots
+    var dots = '';
+    pts.forEach(function(p, i){
+      dots += '<circle class="chart-dot" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" data-i="'+i+'"/>';
+    });
+    dotsGroup.innerHTML = dots;
+
+    // kpis
+    document.getElementById('kpiMrr').textContent = '$' + Math.round(data[data.length-1]/1000) + 'K';
+    document.getElementById('kpiChurn').textContent = d.churn;
+    document.getElementById('kpiLtv').textContent = d.ltv;
+    document.getElementById('dashRange').textContent = d.range;
+  }
+
+  document.querySelectorAll('.dash-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.dash-tab').forEach(function(t){ t.setAttribute('aria-selected','false'); });
+      tab.setAttribute('aria-selected','true');
+      curPeriod = +tab.dataset.period;
+      drawChart(curPeriod);
+    });
+  });
+
+  // hover tooltip over dots
+  function bindTip(){
+    var dots = dotsGroup.querySelectorAll('.chart-dot');
+    var d = SERIES[curPeriod];
+    dots.forEach(function(dot){
+      dot.addEventListener('mouseenter', function(){
+        var i = +dot.dataset.i;
+        var cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
+        var px = Math.min(Math.max(cx + 12, 55), chartBox.clientWidth - 55); // 12 = chart-box padding
+        var py = cy + 12;
+        tip.textContent = d.labels[i] + ': $' + d.mrr[i].toLocaleString('en-US');
+        tip.style.left = px + 'px';
+        tip.style.top = py + 'px';
+        tip.classList.add('on');
+      });
+      dot.addEventListener('mouseleave', function(){ tip.classList.remove('on'); });
+    });
+  }
+  var origDraw = drawChart;
+  drawChart = function(p){ origDraw(p); bindTip(); };
+  drawChart(12);
+  window.addEventListener('resize', function(){ if(svg.clientWidth !== W) drawChart(curPeriod); });
+
+  /* ---------- calculator ---------- */
+  var rngMrr = document.getElementById('rngMrr');
+  var rngSeats = document.getElementById('rngSeats');
+  var selPlan = document.getElementById('selPlan');
+
+  function fmt(n){ return n.toLocaleString('ru-RU').replace(/,/g,' '); }
+
+  function calcPrice(){
+    var mrr = +rngMrr.value;
+    var seats = +rngSeats.value;
+    var plan = selPlan.value;
+
+    document.getElementById('lblMrr').textContent = '$' + fmt(mrr);
+    document.getElementById('lblSeats').textContent = seats;
+
+    // base by ARR tier
+    var base;
+    if(mrr < 30000) base = 0;
+    else if(mrr < 170000) base = 299;
+    else if(mrr < 850000) base = 799;
+    else base = 1499;
+
+    var mult = plan === 'starter' ? 0.6 : plan === 'growth' ? 1 : 1.7;
+    var price = mult === 1 ? base : Math.round(base * mult / 10) * 10;
+
+    document.getElementById('calcPrice').innerHTML = price ? '$' + fmt(price) + '<small>/мес</small>' : 'Бесплатно';
+
+    var feats = [
+      'Пользователей в команде: ' + seats + ', без доплаты',
+      'MRR/ARR, когорты, воронки',
+      'Все 50+ интеграций'
+    ];
+    if(plan !== 'starter'){
+      feats.push('ИИ-прогноз оттока + LTV');
+      feats.push('API, вебхуки, Slack-алерты');
+    }
+    if(plan === 'scale'){
+      feats.push('SSO, аудит-логи, SLA 99.9%');
+      feats.push('Кастомные ML-модели');
+    }
+    document.getElementById('calcList').innerHTML = feats.map(function(f){
+      return '<li><svg viewBox="0 0 24 24" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"/></svg>' + f + '</li>';
+    }).join('');
+  }
+
+  [rngMrr, rngSeats, selPlan].forEach(function(el){
+    el.addEventListener('input', calcPrice);
+    el.addEventListener('change', calcPrice);
+  });
+  calcPrice();
+
+  document.getElementById('calcGo').addEventListener('click', function(){
+    openDemo(selPlan.value);
+  });
+
+  /* ---------- billing switch ---------- */
+  var sw = document.getElementById('billSwitch');
+  var PRICES = {
+    monthly: { Starter:0, Growth:299, Scale:799 },
+    yearly:  { Starter:0, Growth:239, Scale:639 }
+  };
+  var isYearly = false;
+  sw.addEventListener('click', function(){
+    isYearly = !isYearly;
+    sw.setAttribute('aria-checked', isYearly ? 'true' : 'false');
+    var set = isYearly ? PRICES.yearly : PRICES.monthly;
+    document.querySelectorAll('.pcard').forEach(function(card){
+      var name = card.querySelector('.pname').textContent;
+      var p = card.querySelector('.pprice');
+      if(set[name] === 0){ p.innerHTML = '$0<small>/мес</small>'; }
+      else { p.innerHTML = '$' + set[name] + '<small>/мес</small>'; }
+    });
+    toast(isYearly ? 'Годовая оплата: −20%' : 'Ежемесячная оплата');
+  });
+
+  /* ---------- demo modal ---------- */
+  var demoModal = document.getElementById('demoModal');
+  var demoPlanName = '';
+
+  function openDemo(plan){
+    demoPlanName = plan || 'Growth';
+    document.getElementById('demoTitle').textContent = 'Демо · ' + demoPlanName;
+    document.getElementById('demoForm').style.display = '';
+    document.getElementById('demoDone').classList.remove('show');
+    demoModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ document.getElementById('demail').focus(); }, 100);
+  }
+  function closeDemo(){
+    demoModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('tryDemo').addEventListener('click', function(){ openDemo('Growth'); });
+  document.querySelectorAll('.plan-btn').forEach(function(b){
+    b.addEventListener('click', function(){ openDemo(b.dataset.plan); });
+  });
+  demoModal.addEventListener('click', function(e){ if(e.target.closest('[data-close]')) closeDemo(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeDemo(); setMenu(false); } });
+
+  document.getElementById('demoLead').addEventListener('submit', function(e){
+    e.preventDefault();
+    var input = document.getElementById('demail');
+    var fld = document.getElementById('f-demail');
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value.trim());
+    fld.classList.toggle('invalid', !ok);
+    if(!ok){ input.focus(); return; }
+    document.getElementById('demoForm').style.display = 'none';
+    document.getElementById('demoDoneText').textContent = 'Ссылка на демо плана ' + demoPlanName + ' ушла на ' + input.value.trim();
+    document.getElementById('demoDone').classList.add('show');
+  });
+
+  /* ---------- lead form ---------- */
+  var lead = document.getElementById('leadForm');
+  lead.addEventListener('submit', function(e){
+    e.preventDefault();
+    var company = document.getElementById('company').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var okC = company.length >= 2;
+    var okE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    document.getElementById('f-company').classList.toggle('invalid', !okC);
+    document.getElementById('f-email').classList.toggle('invalid', !okE);
+    if(!okC){ document.getElementById('company').focus(); return; }
+    if(!okE){ document.getElementById('email').focus(); return; }
+    document.getElementById('leadSuccessText').textContent = 'Спасибо! Демо-доступ для «' + company + '» придёт на ' + email + '.';
+    lead.style.display = 'none';
+    document.getElementById('leadSuccess').classList.add('show');
+    toast('Заявка отправлена');
+  });
+
+  /* ---------- testimonials slider ---------- */
+  var track = document.getElementById('tstTrack');
+  var items = track.querySelectorAll('.tst-item');
+  var dotsBox = document.getElementById('tstDots');
+  var ti = 0, timer = null;
+
+  items.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.className = 'tdot';
+    b.setAttribute('aria-label', 'Отзыв ' + (i+1));
+    b.addEventListener('click', function(){ goT(i, true); });
+    dotsBox.appendChild(b);
+  });
+  var tdots = dotsBox.querySelectorAll('.tdot');
+
+  function goT(i, manual){
+    ti = (i + items.length) % items.length;
+    track.style.transform = 'translateX(' + (-ti*100) + '%)';
+    tdots.forEach(function(d,k){ d.setAttribute('aria-current', k===ti ? 'true':'false'); });
+    if(manual) restartT();
+  }
+  function restartT(){
+    clearInterval(timer);
+    timer = setInterval(function(){ goT(ti+1); }, 7000);
+  }
+  document.getElementById('tstPrev').addEventListener('click', function(){ goT(ti-1, true); });
+  document.getElementById('tstNext').addEventListener('click', function(){ goT(ti+1, true); });
+  goT(0); restartT();
+
+  /* ---------- reveal ---------- */
+  var rvEls = document.querySelectorAll('.rv');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold:0.12, rootMargin:'0px 0px -50px 0px' });
+    rvEls.forEach(function(el){ io.observe(el); });
+  } else {
+    rvEls.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
